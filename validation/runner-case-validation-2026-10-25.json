@@ -1,0 +1,27 @@
+{
+  "status": "PARTIAL_SOURCE_COVERAGE",
+  "case_subject_id": "163a8daf-9e93-412d-9273-712a93b77bb8",
+  "evidence_captured": 1,
+  "sources": [
+    {
+      "label": "ECA Special Report 19/2022",
+      "source_id": "c4ebe863-dbd9-42a2-badf-6f7e9259bade",
+      "source_url": "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html",
+      "sha256": "87ed5e4d442a96641caab04540e1937484122499c5a44de1ab3f09f5f049c650",
+      "size_bytes": 134430,
+      "status": "original_bytes_captured_not_human_reviewed"
+    },
+    {
+      "label": "EU General Court T-36/23",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036",
+      "status": "blocked_no_evidence",
+      "error_type": "UpstreamError",
+      "reason": "Anti-bot interstitial; source NOT retrieved"
+    }
+  ],
+  "packet_sha256": "56b1b1be85d6683ca253c16ace1a278d82a6ecb8e05d12150e122ade3c8a534f",
+  "packet_verified": true,
+  "audit_verified": true,
+  "generated_utc": "2026-10-25T19:16:29.660981+00:00",
+  "warning": "Successful byte capture is not independent source authentication, legal review, or proof of misconduct."
+}

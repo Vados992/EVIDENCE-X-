@@ -1,0 +1,167 @@
+{
+  "tool": "EVIDENCE-X Live Source Probe v0.4",
+  "started_utc": "2026-10-25T19:16:25.780161+00:00",
+  "network_scope": "runtime_with_network_access_only",
+  "tests": [
+    {
+      "provider": "GLEIF",
+      "endpoint": "https://api.gleif.org/api/v1/lei-records",
+      "observed_utc": "2026-10-25T19:16:17.156938+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "application/vnd.api+json",
+      "response_size": 3117,
+      "response_sha256": "054af74d41de4596dff3394d20b25e8a703a348b4afab32ecc15a56a580c17c2",
+      "shape": {
+        "json_keys": [
+          "data",
+          "links",
+          "meta"
+        ]
+      }
+    },
+    {
+      "provider": "French company registry",
+      "endpoint": "https://recherche-entreprises.api.gouv.fr/search",
+      "observed_utc": "2026-10-25T19:16:17.977010+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "application/json",
+      "response_size": 15053,
+      "response_sha256": "00909bac8f88966508f3a37b06fec0e1f8e28c6168c297127289d71cd3e40c45",
+      "shape": {
+        "json_keys": [
+          "page",
+          "per_page",
+          "results",
+          "total_pages",
+          "total_results"
+        ]
+      }
+    },
+    {
+      "provider": "Spanish BORME index",
+      "endpoint": "https://www.boe.es/datosabiertos/api/borme/sumario/20240529",
+      "observed_utc": "2026-10-25T19:16:19.066497+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "application/xml",
+      "response_size": 40922,
+      "response_sha256": "3adee6f73e00d6b12be2626b94c3bf7940def3dd0d4ddfda5d387399650185a5",
+      "shape": {
+        "root": "response"
+      }
+    },
+    {
+      "provider": "Funding & Tenders PIC example",
+      "endpoint": "https://api.tech.ec.europa.eu/search-api/prod/rest/document/999991722",
+      "observed_utc": "2026-10-25T19:16:19.995413+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": false,
+      "status": "reachable_needs_schema_review",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "application/json",
+      "response_size": 10125370,
+      "response_sha256": "dc0047ee051bbbe543c6e6fb0a63479d2de4bfaf5f3f98e195bfe10d1104c25c",
+      "shape": {
+        "json_keys": [
+          "accessRestriction",
+          "apiVersion",
+          "checksum",
+          "children",
+          "citation",
+          "content",
+          "contentType",
+          "database",
+          "databaseLabel",
+          "enrichedMetadata",
+          "highlightedFragments",
+          "language",
+          "metadata",
+          "reference",
+          "summary"
+        ],
+        "content_validation": "schema_review_required"
+      }
+    },
+    {
+      "provider": "TED notice search",
+      "endpoint": "https://api.ted.europa.eu/v3/notices/search",
+      "observed_utc": "2026-10-25T19:16:24.340480+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "application/json",
+      "response_size": 7429,
+      "response_sha256": "b664c29a312c82af4cedbc7f2d9b8dc488b1694515d1b6ba77ef5a966d37ffb9",
+      "shape": {
+        "json_keys": [
+          "iterationNextToken",
+          "notices",
+          "timedOut",
+          "totalNoticeCount"
+        ]
+      }
+    },
+    {
+      "provider": "CORDIS public projects",
+      "endpoint": "https://cordis.europa.eu/projects",
+      "observed_utc": "2026-10-25T19:16:24.783493+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "text/html",
+      "response_size": 62559,
+      "response_sha256": "e0a530141d7bc5bbd14aabe0f6a949bcdaa468cb6e6170ce2599977e813dba92",
+      "shape": {
+        "html_marker_present": true,
+        "document_identity_marker": true,
+        "content_validation": "manual_review_required"
+      }
+    },
+    {
+      "provider": "EUR-Lex primary judgment",
+      "endpoint": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036",
+      "observed_utc": "2026-10-25T19:16:25.471183+00:00",
+      "network_checked": true,
+      "http_status": 202,
+      "shape_verified": false,
+      "status": "http_error",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "text/html"
+    },
+    {
+      "provider": "European Court of Auditors report",
+      "endpoint": "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html",
+      "observed_utc": "2026-10-25T19:16:25.596924+00:00",
+      "network_checked": true,
+      "http_status": 200,
+      "shape_verified": true,
+      "status": "compatible_shape",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "media_type": "text/html",
+      "response_size": 134430,
+      "response_sha256": "87ed5e4d442a96641caab04540e1937484122499c5a44de1ab3f09f5f049c650",
+      "shape": {
+        "html_marker_present": true,
+        "document_identity_marker": true,
+        "content_validation": "manual_review_required"
+      }
+    }
+  ],
+  "conclusion": "Compatibility checks, NOT source authentication or findings of misconduct."
+}
