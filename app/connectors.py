@@ -13,7 +13,7 @@ from .evidence import capture, encode, upsert_lei, validate_url
 
 GLEIF_URL = "https://api.gleif.org/api/v1"
 TED_URL = "https://api.ted.europa.eu/v3/notices/search"
-USER_AGENT = "EVIDENCE-X/0.1 (public-interest research; rate-limited client)"
+USER_AGENT = "EVIDENCE-X/0.2.1 (public-interest research; rate-limited client)"
 
 
 class UpstreamError(Exception):
