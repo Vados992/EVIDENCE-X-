@@ -12,7 +12,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 from app.structured_v5 import (_get_bytes, _json_object, _ft_items, _validate_cellar_notice,
-                               FTS_SEARCH, CORDIS_BULK, CELLAR_CELEX, _archive_members)
+                               FTS_SEARCH, CORDIS_BULK, CELLAR_CELEX, CELLAR_SPARQL, _cellar_query, _cellar_candidates, _archive_members)
 
 
 async def probe(transport=None, include_cordis=False):
@@ -44,6 +44,15 @@ async def probe(transport=None, include_cordis=False):
         notice=_validate_cellar_notice(raw,celex)
         return {'state':'metadata_xml_only_not_judgment','http':200,'bytes':len(raw),
                 'sha256':hashlib.sha256(raw).hexdigest(),'media_type':media,'xml_root':notice['root'],'url':url}
+    async def cellar_sparql():
+        celex='62023TJ0036'
+        raw,url,media=await _get_bytes(CELLAR_SPARQL,params={'query':_cellar_query(celex,'en')},
+                  accept='application/sparql-results+json', max_bytes=3_000_000,transport=transport)
+        parsed=_json_object(raw,expected=('results',))
+        candidates=_cellar_candidates(parsed)
+        return {'state':'structured_metadata_not_judgment', 'http':200,
+                'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                'media_type':media, 'pdf_candidates':len(candidates), 'url':url}
     async def cordis():
         raw,url,media=await _get_bytes(CORDIS_BULK,transport=transport,
                   accept='application/zip',max_bytes=44_000_000)
@@ -57,6 +66,7 @@ async def probe(transport=None, include_cordis=False):
                 'csv_members_sample':names,'url':url}
     await step('Funding & Tenders SEDIA public search', fts)
     await step('CELLAR CELEX 62023TJ0036 XML notice',cellar)
+    await step('CELLAR SPARQL CELEX 62023TJ0036',cellar_sparql)
     if include_cordis:
         await step('CORDIS Horizon monthly structured export',cordis)
     else:

@@ -151,4 +151,33 @@ async def test_public_probe_reports_per_provider_without_claims():
     out=await probe(transport=mock(handler),include_cordis=False)
     assert out['observations'][0]['state']=='mapped_container'
     assert out['observations'][1]['state']=='metadata_xml_only_not_judgment'
-    assert out['observations'][2]['state']=='skipped_opt_in_required'
+    assert out['observations'][2]['state']=='blocked_or_incompatible'  # mock XML is not SPARQL JSON
+    assert out['observations'][3]['state']=='skipped_opt_in_required'
+
+
+@pytest.mark.asyncio
+async def test_cellar_sparql_exact_celex_and_document_candidates(db):
+    from app.structured_v5 import cellar_sparql_case
+    url='http://publications.europa.eu/resource/cellar/83e4752e-f2e5-11e8-9982-01aa75ed71a1.0006.03/DOC_1'
+    results={'head':{'vars':['item','format','langCode']},'results':{'bindings':[{'item':{'type':'uri','value':url},
+              'format':{'type':'literal','value':'application/pdf'},'langCode':{'type':'literal','value':'ENG'}}]}}
+    def handler(req):
+        if 'sparql' in req.url.path:
+            assert '62023TJ0036' in str(req.url)
+            return httpx.Response(200,json=results)
+        assert req.url.scheme=='https'
+        return httpx.Response(200,content=b'%PDF-1.7\nSynthetic mock pdf',headers={'Content-Type':'application/pdf'})
+    out=await cellar_sparql_case(db,'62023TJ0036',transport=mock(handler))
+    assert out['pdf_candidates']==1 and out['document'] is not None
+    assert out['status']=='metadata_and_pdf_unreviewed'
+    assert db.query(Source).count()==2
+
+
+@pytest.mark.asyncio
+async def test_cellar_sparql_drops_external_url_candidates(db):
+    from app.structured_v5 import cellar_sparql_case
+    data={'results':{'bindings':[{'item':{'value':'https://evil.example/contract.pdf'},
+                                'format':{'value':'application/pdf'}}]}}
+    out=await cellar_sparql_case(db,'62023TJ0036',transport=mock(lambda req:httpx.Response(200,json=data)))
+    assert out['pdf_candidates']==0 and out['document'] is None
+    assert db.query(Source).count()==1

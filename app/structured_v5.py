@@ -244,3 +244,83 @@ async def cellar_judgment(db: Session, celex: str, language='en', transport=None
             'metadata_source_id': meta.id, 'metadata_sha256': meta.sha256,
             'document': document, 'document_unavailable_reason': blocked_reason,
             'warning': 'CELLAR metadata is not a judgment text. PDF bytes are unreviewed; court holdings require human legal verification.'}
+
+CELLAR_SPARQL = 'https://publications.europa.eu/webapi/rdf/sparql'
+
+
+def _cellar_query(celex: str, language: str) -> str:
+    langs = {'en': 'ENG', 'fr':'FRA','de':'DEU','es':'SPA','pt':'POR'}
+    return f'''PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX purl: <http://purl.org/dc/elements/1.1/>
+SELECT DISTINCT ?item ?format ?langCode WHERE {{
+  ?work owl:sameAs <http://publications.europa.eu/resource/celex/{celex}> .
+  ?expr cdm:expression_belongs_to_work ?work ;
+        cdm:expression_uses_language ?lang .
+  ?lang purl:identifier ?langCode .
+  ?manif cdm:manifestation_manifests_expression ?expr ;
+         cdm:manifestation_type ?format .
+  ?item cdm:item_belongs_to_manifestation ?manif .
+  FILTER(str(?langCode) = "{langs[language]}")
+}} LIMIT 30'''
+
+
+def _cellar_candidates(result: dict):
+    payload = result.get('results')
+    if not isinstance(payload, dict) or not isinstance(payload.get('bindings'), list):
+        raise UpstreamError('Unknown CELLAR SPARQL JSON schema')
+    candidates = []
+    for row in payload['bindings'][:30]:
+        if not isinstance(row, dict):
+            continue
+        item = row.get('item', {})
+        fmt = row.get('format', {})
+        if not isinstance(item,dict) or not isinstance(fmt,dict):
+            continue
+        uri, mime = item.get('value'), fmt.get('value')
+        if not isinstance(uri,str) or not isinstance(mime,str):
+            continue
+        url = uri.replace('http://publications.europa.eu/', 'https://publications.europa.eu/',1)
+        if not url.startswith('https://publications.europa.eu/resource/cellar/'):
+            continue
+        if any(marker in mime.lower() for marker in ('pdf', 'application/pdf')):
+            validate_url(url)
+            candidates.append(url)
+    return candidates[:5]
+
+
+async def cellar_sparql_case(db: Session, celex: str, language='en', transport=None):
+    """Official SPARQL work->expression->manifestation discovery with document retrieval.
+
+    No arbitrary SELECT is accepted. The query is templated from validated CELEX/lang.
+    """
+    if not re.fullmatch(r'6\d{4}[A-Z]{1,3}\d{4}', celex):
+        raise ValueError('Invalid EU case CELEX')
+    if language not in ('en','fr','de','es','pt'):
+        raise ValueError('Unsupported language')
+    query = _cellar_query(celex, language)
+    original, endpoint, _ = await _get_bytes(CELLAR_SPARQL, params={'query':query},
+          accept='application/sparql-results+json', transport=transport, max_bytes=3_000_000)
+    obj = _json_object(original,expected=('results',))
+    candidates = _cellar_candidates(obj)
+    src = capture(db, 'cellar_sparql_notice', f'{celex}:{language}',endpoint,
+                  original,'application/sparql-results+json',status='retrieved_metadata_unreviewed')
+    document = None
+    errors = []
+    for uri in candidates:
+        try:
+            pdf,url,media = await _get_bytes(uri,accept='application/pdf',transport=transport,
+                                max_bytes=12_000_000,cellar_redirects=True)
+            if media != 'application/pdf' or not pdf.startswith(b'%PDF-'):
+                raise UpstreamError('Candidate did not return a real PDF')
+            doc = capture(db,'cellar_sparql_pdf',f'{celex}:{language}',url,pdf,
+                          'application/pdf',status='retrieved_document_unreviewed')
+            document = {'source_id':doc.id,'sha256':doc.sha256,'byte_size':len(pdf),'url':url}
+            break
+        except (ValueError,UpstreamError) as exc:
+            errors.append(type(exc).__name__)
+    return {'status':'metadata_and_pdf_unreviewed' if document else 'sparql_metadata_only',
+            'celex':celex,'source_id':src.id,'source_sha256':src.sha256,
+            'pdf_candidates':len(candidates),'document':document,
+            'failed_candidates':len(errors),
+            'warning':'SPARQL notice provides metadata, not judicial findings; downloaded PDF requires human authenticity and legal review.'}

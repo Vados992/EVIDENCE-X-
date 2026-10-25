@@ -13,9 +13,9 @@ Official documentation: https://cordis.europa.eu/about/services ; https://cordis
 ## Implementation
 
 - `app/structured_v5.py`: bounded HTTP connectors with official hosts, TLS, no untrusted redirects, content-type and shape checks, original bytes, controlled exact-ID import.
-- `app/v5_api.py`: authenticated POST ingestion routes `/v5/official/cordis/grants/{id}`, `/v5/official/funding/search/{keyword}`, `/v5/official/courts/cellar/{celex}`.
+- `app/v5_api.py`: authenticated POST ingestion routes `/v5/official/cordis/grants/{id}`, `/v5/official/funding/search/{keyword}`, `/v5/official/courts/cellar/{celex}` and `/v5/official/courts/cellar-sparql/{celex}`. The second uses a read-only, CELEX-constrained official SPARQL query to find PDF dissemination items even where the direct CELLAR notice endpoint redirects or blocks.
 - `tools/sync_structured_v5.py`: one-shot controlled sync using a designated migrated database; JSON report. Set three env arrays to limit targets.
-- `app/worker.py`: existing periodic worker supports separate `EVIDENCE_X_V5_ENABLED=1` opt-in; limits 3 CORDIS IDs, 10 search terms, 10 CELEX IDs; minimum rechecks of 27/7/30 days respectively.
+- `app/worker.py`: existing periodic worker supports separate `EVIDENCE_X_V5_ENABLED=1` opt-in; limits 3 CORDIS IDs, 10 search terms, 10 CELEX IDs; minimum rechecks of 27/7/30 days respectively. CELLAR direct REST and official SPARQL are checked independently with separate statuses.
 - No new SQL tables/migration. Uses existing `sources`, `canonical_records`, and `audit` schema (Alembic v0.3 baseline). Encryption settings are inherited from production configuration.
 
 ## Running with PostgreSQL

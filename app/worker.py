@@ -16,7 +16,7 @@ from .connectors import gleif_import, ted_search
 from .official_v2 import (funding_tenders_search, france_company, uk_company,
                           cordis_search, declarations_search, eurlex_case)
 from .db import Session, init_db, Run, now
-from .structured_v5 import cordis_grant, funding_search_structured, cellar_judgment
+from .structured_v5 import cordis_grant, funding_search_structured, cellar_judgment, cellar_sparql_case
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 log = logging.getLogger("evidence_x.worker")
@@ -112,6 +112,8 @@ async def cycle():
                      funding_search_structured, sleep=2, min_days=7)
         await action('cellar_judgment_v5', parsed('EVIDENCE_X_V5_CELEX_IDS')[:10],
                      cellar_judgment, sleep=2, min_days=30)
+        await action('cellar_sparql_v5', parsed('EVIDENCE_X_V5_CELEX_IDS')[:10],
+                     cellar_sparql_case, sleep=2, min_days=30)
     return summary
 
 
