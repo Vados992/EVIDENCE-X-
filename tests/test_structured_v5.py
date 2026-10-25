@@ -32,8 +32,8 @@ def mock(handler):
 def archive():
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
-        bundle.writestr('project.csv', 'id,title,acronym\n101,Synthetic control,CONTROL\n102,Synthetic cell therapy,CELL\n')
-        bundle.writestr('organization.csv', 'projectID,name,pic,country\n102,Synthetic Lab,999991722,PT\n101,Other Lab,999991733,ES\n')
+        bundle.writestr('project.csv', 'id;"title";"acronym"\n101;"Synthetic control";"CONTROL"\n102;"Synthetic cell therapy";"CELL"\n')
+        bundle.writestr('organization.csv', 'projectID;"name";"pic";"country"\n102;"Synthetic Lab";"999991722";"PT"\n101;"Other Lab";"999991733";"ES"\n')
     return stream.getvalue()
 
 
