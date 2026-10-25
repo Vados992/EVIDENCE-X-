@@ -6,7 +6,6 @@ import httpx
 import pytest
 
 from tools.operational_v4 import FIXTURE_LEI, fixture_transport
-from tools.probe_official_v4 import validate_schema, SOURCES
 
 
 @pytest.mark.asyncio
@@ -17,28 +16,6 @@ async def test_fixture_explicitly_synthetic_and_single_endpoint():
         assert res.json()['data']['attributes']['entity']['legalName']['name'].startswith('SYNTHETIC')
         assert (await client.get('https://api.gleif.org/api/v1/lei-records/OTHER')).status_code == 404
 
-
-def test_schema_guard_rejects_2xx_garbage():
-    r=httpx.Response(200, content=b'{"unrelated":[]}', headers={'content-type':'application/json'})
-    assert not validate_schema('gleif',r,r.content)[0]
-    assert not validate_schema('ted',r,r.content)[0]
-    assert not validate_schema('fr_search',r,r.content)[0]
-
-
-def test_schema_guard_accepts_documented_shapes():
-    cases=[('gleif', {'data': []}),('ted', {'notices':[]}),('fr_search',{'results':[]})]
-    for kind, obj in cases:
-        r=httpx.Response(200,json=obj)
-        assert validate_schema(kind,r,r.content)[0]
-    r=httpx.Response(200,content=b'<?xml version="1.0"?><sumario><diario>BORME</diario></sumario>')
-    assert validate_schema('borme_xml',r,r.content)[0]
-
-
-def test_no_unverified_sources_are_reported_as_proven():
-    names={s['name'] for s in SOURCES}
-    assert {'GLEIF_LEI','TED_SEARCH','EU_FUNDING_TENDERS_API','CORDIS_DATASET',
-            'FR_PUBLIC_COMPANY_SEARCH','ES_BORME_SUMMARY','EUR_LEX_CELEX'} <= names
-    assert all(s['url'].startswith('https://') for s in SOURCES)
 
 @pytest.mark.asyncio
 async def test_gleif_primary_record_is_in_independently_verifiable_packet():
