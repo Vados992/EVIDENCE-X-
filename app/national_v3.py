@@ -64,7 +64,7 @@ async def borme_index(db: Session, day: str, transport=None):
     except ValueError as exc:
         raise ValueError('Date must be YYYY-MM-DD') from exc
     url = BORME + day.replace('-', '')
-    raw, final_url, media = await fetch_official(url, limit=6_000_000, transport=transport)
+    raw, final_url, media = await fetch_official(url, headers={'Accept': 'application/xml'}, limit=6_000_000, transport=transport)
     try:
         root = ElementTree.fromstring(raw)
     except Exception as exc:

@@ -89,7 +89,7 @@ async def funding_tenders_pic(db: Session, pic: str, transport=None):
     if not re.fullmatch(r'\d{9}', pic):
         raise ValueError('PIC must contain exactly nine digits')
     raw, url, _ = await fetch_official(f'{FTS_PIC}/{pic}',
-                params={'apiKey': 'SEDIA_PERSON'}, transport=transport)
+                params={'apiKey': 'SEDIA_PERSON'}, limit=16_000_000, transport=transport)
     obj = parse_object(raw)
     src = capture(db, 'funding_tenders', f'pic:{pic}', url, raw, 'application/json')
     return {'source_id': src.id, 'sha256': src.sha256, 'pic': pic,

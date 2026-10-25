@@ -35,3 +35,23 @@ async def test_probe_unavailable_is_not_empty_dataset():
     assert result['tests'][0]['status'] == 'network_unavailable'
     assert result['tests'][0]['http_status'] is None
     assert 'response_sha256' not in result['tests'][0]
+
+@pytest.mark.asyncio
+async def test_borme_probe_explicit_xml_accept_and_response_contract():
+    spec = next(item for item in __import__('tools.probe_sources', fromlist=['SOURCES']).SOURCES
+                if item.schema == 'borme')
+    assert spec.headers == {'Accept': 'application/xml'}
+    observed = []
+    def handler(req):
+        observed.append(req.headers.get('accept'))
+        return httpx.Response(200, headers={'content-type':'application/xml'},
+            content=b'<?xml version="1.0"?><response><status><code>200</code></status><data><sumario><metadatos><publicacion>BORME</publicacion></metadatos></sumario></data></response>')
+    results = await run_probes(specs=(spec,),transport=httpx.MockTransport(handler))
+    assert results['tests'][0]['status']=='compatible_shape'
+    assert observed == ['application/xml']
+
+
+def test_pic_probe_has_bounded_16mb_limit():
+    from tools.probe_sources import SOURCES
+    sample=next(s for s in SOURCES if s.schema=='funding_pic')
+    assert sample.max_bytes==16_000_000

@@ -30,6 +30,8 @@ class SourceSpec:
     body: dict | None = None
     parser: str = 'json'
     schema: str = ''
+    headers: dict | None = None
+    max_bytes: int = 3_000_000
 
 
 SOURCES = (
@@ -37,11 +39,11 @@ SOURCES = (
                params={'page[size]': '1'}, schema='gleif'),
     SourceSpec('French company registry', 'https://recherche-entreprises.api.gouv.fr/search',
                params={'q': 'LA POSTE', 'per_page': '1'}, schema='france'),
-    SourceSpec('Spanish BORME index', 'https://www.boe.es/datosabiertos/api/borme/sumario/20240918',
-               parser='xml', schema='borme'),
+    SourceSpec('Spanish BORME index', 'https://www.boe.es/datosabiertos/api/borme/sumario/20240529',
+               parser='xml', schema='borme', headers={'Accept':'application/xml'}),
     SourceSpec('Funding & Tenders PIC example',
                'https://api.tech.ec.europa.eu/search-api/prod/rest/document/999991722',
-               params={'apiKey': 'SEDIA_PERSON'}, schema='funding_pic'),
+               params={'apiKey': 'SEDIA_PERSON'}, schema='funding_pic', max_bytes=16_000_000),
     SourceSpec('TED notice search', 'https://api.ted.europa.eu/v3/notices/search',
                method='POST', body={'query': 'publication-date>=20260101',
                                      'fields': ['publication-number', 'notice-title', 'publication-date'],
@@ -115,7 +117,7 @@ async def probe(client: httpx.AsyncClient, spec: SourceSpec):
              'network_checked': True, 'http_status': None, 'shape_verified': False,
              'status': 'not_checked', 'statement': 'Presence/absence of matching records NOT inferred'}
     try:
-        response = await client.request(spec.method, spec.url, params=spec.params, json=spec.body)
+        response = await client.request(spec.method, spec.url, params=spec.params, json=spec.body,headers=spec.headers)
         entry['http_status'] = response.status_code
         entry['media_type'] = response.headers.get('content-type', '').split(';')[0].lower()
         # No redirects to unapproved destinations; no silent browser fallback.
@@ -126,7 +128,7 @@ async def probe(client: httpx.AsyncClient, spec: SourceSpec):
             entry['status'] = 'http_error'
             return entry
         raw = response.content
-        if len(raw) > 3_000_000:
+        if len(raw) > spec.max_bytes:
             entry['response_size'] = len(raw)
             entry['status'] = 'response_too_large'
             return entry
