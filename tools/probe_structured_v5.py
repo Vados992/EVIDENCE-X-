@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from app.structured_v5 import (_get_bytes, _json_object, _ft_items, _validate_cellar_notice,
                                FTS_SEARCH, CORDIS_BULK, CELLAR_CELEX, CELLAR_SPARQL,
-                               _cellar_query, _cellar_candidates, _archive_members, _parse_cordis_csv)
+                               _cellar_query, _cellar_candidates, _archive_members, _parse_cordis_csv, cordis_csv_reader)
 
 
 async def probe(transport=None, include_cordis=False):
@@ -88,7 +88,7 @@ async def probe(transport=None, include_cordis=False):
                 if member.filename.lower() not in ('project.csv','organization.csv'):
                     continue
                 with z.open(member) as fh:
-                    reader=csv.DictReader(io.TextIOWrapper(fh,encoding='utf-8-sig',errors='replace'))
+                    reader=cordis_csv_reader(fh)
                     csv_headers[member.filename]=reader.fieldnames[:35] if reader.fieldnames else []
                     if member.filename.lower()=='project.csv':
                         first=next(reader,{})

@@ -7,6 +7,7 @@ connectivity requires an internet-connected deployment.
 """
 import csv
 import io
+from itertools import chain
 import json
 import os
 import re
@@ -89,7 +90,7 @@ async def funding_tenders_pic(db: Session, pic: str, transport=None):
     if not re.fullmatch(r'\d{9}', pic):
         raise ValueError('PIC must contain exactly nine digits')
     raw, url, _ = await fetch_official(f'{FTS_PIC}/{pic}',
-                params={'apiKey': 'SEDIA_PERSON'}, limit=16_000_000, transport=transport)
+                params={'apiKey': 'SEDIA_PERSON'}, transport=transport)
     obj = parse_object(raw)
     src = capture(db, 'funding_tenders', f'pic:{pic}', url, raw, 'application/json')
     return {'source_id': src.id, 'sha256': src.sha256, 'pic': pic,
@@ -218,7 +219,12 @@ def _filtered_archive(raw: bytes, term: str, max_items=30):
                 continue
             with zip_obj.open(info) as member:
                 if info.filename.lower().endswith('.csv'):
-                    reader = csv.DictReader(io.TextIOWrapper(member, encoding='utf-8-sig', errors='replace', newline=''))
+                    wrapper = io.TextIOWrapper(member, encoding='utf-8-sig', errors='replace', newline='')
+                    header = wrapper.readline()
+                    if not header:
+                        continue
+                    delim = ';' if header.count(';') > header.count(',') else ','
+                    reader = csv.DictReader(chain((header,), wrapper), delimiter=delim)
                     for lineno, row in enumerate(reader, 2):
                         if needle in ' '.join(str(x) for x in row.values()).casefold():
                             matched.append({'file': info.filename, 'row': lineno,

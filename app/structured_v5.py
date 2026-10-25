@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+from itertools import chain
 import json
 import re
 from urllib.parse import urljoin, urlsplit
@@ -85,6 +86,19 @@ async def _get_bytes(url: str, *, transport=None, params=None, method='GET', dat
                 raise UpstreamError(f'Official HTTP failure: {type(exc).__name__}') from exc
 
 
+def cordis_csv_reader(member):
+    """CORDIS currently publishes semicolon-delimited CSV; tolerate legacy commas.
+
+    Uses the first line only for delimiter detection, never full unbounded reads.
+    """
+    wrapper = io.TextIOWrapper(member, encoding='utf-8-sig', errors='replace', newline='')
+    header = wrapper.readline()
+    if not header:
+        raise UpstreamError('CORDIS CSV has no header')
+    delim = ';' if header.count(';') > header.count(',') else ','
+    return csv.DictReader(chain((header,), wrapper), delimiter=delim)
+
+
 def _parse_cordis_csv(raw: bytes, grant: str, *, max_rows=80):
     """Extract only exact grant-ID matches, independent of organisation name similarity."""
     z, infos = _archive_members(raw)
@@ -94,13 +108,13 @@ def _parse_cordis_csv(raw: bytes, grant: str, *, max_rows=80):
             if not item.filename.lower().endswith('.csv') or item.file_size > 80_000_000:
                 continue
             with z.open(item) as stream:
-                table = csv.DictReader(io.TextIOWrapper(stream, encoding='utf-8-sig', errors='replace', newline=''))
+                table = cordis_csv_reader(stream)
                 for rowno, row in enumerate(table, 2):
                     if not isinstance(row, dict):
                         continue
                     # A participant record is identified by projectID, projectId or project_id,
                     # not its own organisational 'id'. Project files commonly use 'id'.
-                    project_ref = (row.get('projectID') or row.get('projectId') or
+                    project_ref = str(row.get('projectID') or row.get('projectId') or
                                    row.get('project_id') or row.get('id') or '').strip()
                     if project_ref != grant:
                         continue
