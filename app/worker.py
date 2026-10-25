@@ -9,9 +9,13 @@ import json
 import logging
 import os
 import sys
+from datetime import timedelta, timezone
+from sqlalchemy import select
 
 from .connectors import gleif_import, ted_search
-from .db import Session, init_db
+from .official_v2 import (funding_tenders_search, france_company, uk_company,
+                          cordis_search, declarations_search, eurlex_case)
+from .db import Session, init_db, Run, now
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 log = logging.getLogger("evidence_x.worker")
@@ -49,6 +53,56 @@ async def cycle():
                 log.warning("TED failed for query: %s", exc)
                 summary["failures"].append({"provider": "ted", "target": query, "error": type(exc).__name__})
         await asyncio.sleep(2)
+    # Explicit allowlisted targets only. Heavy monthly archives are never polled on every cycle.
+    async def action(provider, targets, func, *, sleep=1, min_days=0):
+        if len(targets) > 20:
+            raise ValueError(f"{provider} targets exceed 20")
+        for target in targets:
+            with Session() as db:
+                if min_days:
+                    last = db.scalars(select(Run).where(Run.provider == provider,
+                        Run.query == target, Run.status == 'success').order_by(Run.started_at.desc()).limit(1)).first()
+                    if last:
+                        t = last.started_at
+                        if t.tzinfo is None:
+                            t = t.replace(tzinfo=timezone.utc)
+                        if now() - t < timedelta(days=min_days):
+                            summary[provider + '_skipped_recent'] = summary.get(provider + '_skipped_recent', 0) + 1
+                            continue
+                run = Run(provider=provider, query=target, status='running')
+                db.add(run)
+                db.flush()
+                try:
+                    result = await func(db, target)
+                    run.status = 'success'
+                    run.result_count = len(result.get('matches', [])) if 'matches' in result else 1
+                    db.commit()
+                    summary[provider + '_success'] = summary.get(provider + '_success', 0) + 1
+                    log.info('%s: processed %s, captured %s', provider, target, result['source_id'])
+                except Exception as exc:
+                    db.rollback()
+                    with Session() as failed:
+                        failed.add(Run(provider=provider, query=target, status='failed', error=type(exc).__name__))
+                        failed.commit()
+                    log.warning('%s: failed for configured target: %s', provider, type(exc).__name__)
+                    summary['failures'].append({'provider': provider, 'target': target, 'error': type(exc).__name__})
+            await asyncio.sleep(sleep)
+
+    def parsed(key):
+        values = json.loads(os.getenv(key, '[]'))
+        if not isinstance(values, list) or any(not isinstance(x, str) for x in values):
+            raise ValueError(f'{key} must contain a JSON array of strings')
+        return values
+
+    await action('funding_tenders', parsed('EVIDENCE_X_FT_KEYWORDS'), funding_tenders_search)
+    await action('registry_fr', [x.strip() for x in os.getenv('EVIDENCE_X_FR_SIRENS', '').split(',') if x.strip()], france_company)
+    await action('registry_uk', [x.strip() for x in os.getenv('EVIDENCE_X_UK_NUMBERS', '').split(',') if x.strip()], uk_company)
+    await action('eurlex', [x.strip() for x in os.getenv('EVIDENCE_X_EURLEX_CELEX', '').split(',') if x.strip()], eurlex_case)
+
+    # CORDIS and EC interests are monthly/bulky ZIP files, so require a separate opt-in.
+    if os.getenv('EVIDENCE_X_INCLUDE_BULK', '0') == '1':
+        await action('cordis', parsed('EVIDENCE_X_CORDIS_KEYWORDS')[:3], cordis_search, sleep=3, min_days=27)
+        await action('interests', parsed('EVIDENCE_X_INTERESTS_TERMS')[:3], declarations_search, sleep=3, min_days=27)
     return summary
 
 

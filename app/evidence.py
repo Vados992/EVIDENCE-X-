@@ -16,9 +16,11 @@ from .db import Audit, Claim, ClaimSource, Edge, Entity, Source
 ALLOWED_DOCUMENT_HOSTS = {
     "eur-lex.europa.eu", "curia.europa.eu", "commission.europa.eu",
     "ec.europa.eu", "eca.europa.eu", "www.eca.europa.eu",
-    "publications.europa.eu", "cordis.europa.eu", "www.cordis.europa.eu",
+    "publications.europa.eu", "op.europa.eu", "cordis.europa.eu", "www.cordis.europa.eu",
     "ted.europa.eu", "api.ted.europa.eu", "www.gleif.org", "api.gleif.org",
     "europarl.europa.eu", "www.europarl.europa.eu", "data.europa.eu",
+    "api.tech.ec.europa.eu", "recherche-entreprises.api.gouv.fr",
+    "api.company-information.service.gov.uk", "find-and-update.company-information.service.gov.uk",
 }
 
 
@@ -70,7 +72,7 @@ def verify_audit(db: Session):
 
 
 def capture(db: Session, provider: str, external_id: str, url: str, raw: bytes, media_type: str, status="retrieved") -> Source:
-    if not raw or len(raw) > 10_000_000:
+    if not raw or len(raw) > 45_000_000:
         raise ValueError("Empty or oversized evidence object")
     validate_url(url)
     sha = digest(raw)

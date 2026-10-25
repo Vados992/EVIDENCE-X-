@@ -121,3 +121,47 @@ Session = sessionmaker(bind=engine, expire_on_commit=False)
 
 def init_db(eng=None):
     Base.metadata.create_all(bind=eng or engine)
+
+# v0.2: additive schema. Existing deployments keep previous records; do not remove/rename tables.
+from sqlalchemy import Numeric, UniqueConstraint
+
+
+class RegistryIdentifier(Base):
+    __tablename__ = 'registry_identifiers'
+    id: Mapped[str] = mapped_column(String(80), primary_key=True, default=uid)
+    entity_id: Mapped[str] = mapped_column(ForeignKey('entities.id'), nullable=False)
+    namespace: Mapped[str] = mapped_column(String(32), nullable=False)
+    value: Mapped[str] = mapped_column(String(100), nullable=False)
+    country: Mapped[str] = mapped_column(String(3), nullable=False)
+    source_id: Mapped[str] = mapped_column(ForeignKey('sources.id'), nullable=False)
+    __table_args__ = (UniqueConstraint('namespace', 'value', 'country', name='unique_registry_identity'),)
+
+
+class MatchReview(Base):
+    __tablename__ = 'match_reviews'
+    id: Mapped[str] = mapped_column(String(80), primary_key=True, default=uid)
+    left_id: Mapped[str] = mapped_column(ForeignKey('entities.id'), nullable=False)
+    right_id: Mapped[str] = mapped_column(ForeignKey('entities.id'), nullable=False)
+    signals_json: Mapped[str] = mapped_column(Text, nullable=False)
+    score: Mapped[int] = mapped_column(Integer, nullable=False)  # discovery score, not proof/probability
+    state: Mapped[str] = mapped_column(String(24), default='pending')
+    source_id: Mapped[str | None] = mapped_column(ForeignKey('sources.id'))
+    reviewer_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class FinancialRecord(Base):
+    __tablename__ = 'financial_records'
+    id: Mapped[str] = mapped_column(String(80), primary_key=True, default=uid)
+    from_id: Mapped[str] = mapped_column(ForeignKey('entities.id'), nullable=False)
+    to_id: Mapped[str] = mapped_column(ForeignKey('entities.id'), nullable=False)
+    amount: Mapped[object] = mapped_column(Numeric(20, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    instrument: Mapped[str] = mapped_column(String(32), nullable=False)
+    # award, allocation, contract value, declared interest and transfer must never be conflated
+    source_id: Mapped[str] = mapped_column(ForeignKey('sources.id'), nullable=False)
+    source_locator: Mapped[str] = mapped_column(String(250), nullable=False)
+    reference: Mapped[str] = mapped_column(String(150), nullable=False)
+    effective_date: Mapped[str | None] = mapped_column(String(10))
+    review_state: Mapped[str] = mapped_column(String(24), default='reported')
+    __table_args__ = (UniqueConstraint('source_id','reference','instrument','from_id','to_id',name='unique_financial_record'),)

@@ -23,7 +23,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.2.0", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
@@ -86,7 +86,7 @@ class CsvIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.1.0", "external_data_verified": False}
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.2.0", "external_data_verified": False}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -249,3 +249,9 @@ def get_dossier(entity_id: str, db: Session = Depends(session)):
 @app.get("/audit/verify")
 def audit_check(db: Session = Depends(session)):
     return verify_audit(db)
+
+
+# Additive official-source and forensic investigation routes; existing API remains compatible.
+from .v2_api import router as router_v2, plug_db
+plug_db(None)
+app.include_router(router_v2)
