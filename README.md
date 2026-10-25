@@ -1,3 +1,7 @@
+# EVIDENCE-X v0.4 — operational validation extension
+
+**v0.4 adds actual PostgreSQL-backed CI integration tests, official upstream compatibility probes, and a live primary-document case runner.** Verified run results: [25 October 2026 CI operational receipt](validation/RESULTS_2026-10-25.md) (real PostgreSQL PASS; live sources and document coverage PARTIAL). See [operator protocol](validation/OPERATIONS_V0.4.md). The local isolated builder cannot reach official APIs or start PostgreSQL; public documents and payment chains have **not** been fully operationally validated.
+
 # EVIDENCE-X v0.2.1 — Evidence-first investigative research MVP
 
 **Stage: locally tested implementation, not an operational investigative finding or a legally certified evidence platform.** EVIDENCE-X is designed to collect public official records, distinguish sources from allegations, suggest non-destructive legal-entity matches, inspect typed financial relationships, and export independently hash-verifiable *research packets*. The platform must not be used to determine guilt, automatically accuse individuals, or infer a relationship merely from graph proximity.

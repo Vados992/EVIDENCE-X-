@@ -1,0 +1,21 @@
+{
+  "status": "BLOCKED",
+  "evidence_captured": 0,
+  "sources": [
+    {
+      "label": "ECA Special Report 19/2022",
+      "source_url": "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html",
+      "status": "blocked_no_evidence",
+      "error_type": "UpstreamError",
+      "reason": "ConnectError: original document not retrieved"
+    },
+    {
+      "label": "EU General Court T-36/23",
+      "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036",
+      "status": "blocked_no_evidence",
+      "error_type": "UpstreamError",
+      "reason": "ConnectError: original document not retrieved"
+    }
+  ],
+  "warning": "No original source bytes captured: no dossier produced."
+}

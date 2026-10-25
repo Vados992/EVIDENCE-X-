@@ -25,7 +25,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.3.0", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.4.0", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
@@ -87,7 +87,33 @@ class CsvIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.3.0", "external_data_verified": False}
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.4.0", "external_data_verified": False}
+
+
+@app.get("/health/ready")
+def readiness():
+    """Database readiness is distinct from liveness and external-provider coverage."""
+    from sqlalchemy import text
+    from sqlalchemy import inspect
+    from .db import engine
+    from .security_v3 import fernet
+    try:
+        with engine.connect() as conn:
+            conn.execute(text('SELECT 1'))
+            migrated = ('alembic_version' in inspect(conn).get_table_names())
+        if engine.dialect.name == 'postgresql' and not migrated:
+            return JSONResponse(status_code=503, content={'state':'not_ready','database':'postgresql',
+                'schema_migrated':False,'encryption_configured':bool(fernet())})
+        return {'state': ('ready_for_controlled_testing_not_public_production'
+                          if engine.dialect.name=='postgresql' else 'development_only_not_postgresql'),
+                'database':engine.dialect.name,'schema_migrated':migrated,
+                'encryption_configured':bool(fernet()),
+                'external_sources_validated':False,
+                'legal_certification':False}
+    except Exception as exc:
+        return JSONResponse(status_code=503, content={'state':'not_ready',
+                'error_type':type(exc).__name__,
+                'warning':'No database credentials or raw error messages exposed'})
 
 
 @app.get("/", response_class=HTMLResponse)

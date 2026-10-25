@@ -1,3 +1,11 @@
+# v0.4 — Operational validation test harness (2026-10-25)
+
+- PostgreSQL 16 real-service GitHub CI job for Alembic, authenticated encryption at rest, persisted claim/source round trip and verifiable research packets.
+- Read-only official API response/schema probes with transparent error classification and CI JSON artifacts.
+- Opt-in original-source primary-document capture workflow with explicit validation gates, hash preservation and reviewer-pending claim status.
+- Distinct DB readiness endpoint `/health/ready` (not public production certification).
+- Clear local-vs-remote limitations and executable operator protocol; no unverified legal, family or financial connections emitted.
+
 # EVIDENCE-X change log
 
 ## v0.2.0 — 2026-10-25
