@@ -7,7 +7,7 @@
 1. Install Docker Desktop (Windows) or Docker Engine with Compose (Linux). Confirm `docker compose version` and ensure port 8018 is free. Do **not** delete/replace any existing EVIDENCE-X volume.
 2. Copy `.env.example` to `.env`, set random `POSTGRES_PASSWORD` (32+ characters), `EVIDENCE_X_API_KEY` (32+ characters), and a real Fernet `EVIDENCE_X_EVIDENCE_KEY` generated with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Store key in a secret manager and a separate tested recovery procedure. Never commit `.env`.
 3. Run `docker compose config --quiet` to preflight values, then `docker compose up --build -d`; check `docker compose ps` and migration logs: `docker compose logs --tail=100 migrate postgres api`.
-4. Check `http://127.0.0.1:8018/health/ready`. Expect `database: postgresql`, `schema_migrated: true`, and `state: ready_for_controlled_testing_not_public_production`.
+4. Check `http://127.0.0.1:8018/health/ready` using `X-Evidence-Key` (it is protected by RBAC). Expect `database: postgresql`, `schema_migrated: true`, and `state: ready_for_controlled_testing_not_public_production`.
 5. Confirm encrypted evidence bytes with a designated integration test database, **not** by modifying production investigation records. CI runs `tests/test_postgres_v4.py` against PostgreSQL 16 after Alembic migrations. Never re-run tests against a DB containing real user evidence.
 6. Ensure audited backups, restore test, TLS termination, role-based operator accounts, least privilege, restricted ingress, logging and retention policies prior to multi-user deployment. A localhost port binding alone is not production network security.
 
@@ -48,6 +48,6 @@ Workflow `.github/workflows/ci.yml` now adds:
 - `unit`: offline deterministic regression suite (no PostgreSQL).
 - `postgresql-integration`: actual PostgreSQL 16 service, Alembic migration, encrypted round-trip, persisted evidence, audit and PDF/ZIP verification.
 - `external-provider-compatibility`: actual read-only requests, produces JSON artifact; upstream failures classified but do not break code CI.
-- `live-primary-document-case`: only under **manual workflow dispatch**, using a **temporary migrated PostgreSQL 16 instance**, produces validation JSON and (only after successful capture) protected archive artifact.
+- `live-primary-document-case`: on push/PR (and manual dispatch) using a **temporary migrated PostgreSQL 16 instance**, produces validation JSON and an original document packet only after successful capture. This job tolerates upstream failures but its validation receipt must state `BLOCKED` when no source was captured.
 
 A workflow result is not deemed successful until GitHub Actions provides a visible success result for the relevant job. Operator must review logs and artifacts; external source compatibility is independent of code test success.

@@ -37,13 +37,13 @@ SOURCES = (
                params={'page[size]': '1'}, schema='gleif'),
     SourceSpec('French company registry', 'https://recherche-entreprises.api.gouv.fr/search',
                params={'q': 'LA POSTE', 'per_page': '1'}, schema='france'),
-    SourceSpec('Spanish BORME index', 'https://www.boe.es/datosabiertos/api/borme/sumario/20261023',
+    SourceSpec('Spanish BORME index', 'https://www.boe.es/datosabiertos/api/borme/sumario/20240918',
                parser='xml', schema='borme'),
     SourceSpec('Funding & Tenders PIC example',
                'https://api.tech.ec.europa.eu/search-api/prod/rest/document/999991722',
                params={'apiKey': 'SEDIA_PERSON'}, schema='funding_pic'),
     SourceSpec('TED notice search', 'https://api.ted.europa.eu/v3/notices/search',
-               method='POST', body={'query': 'publication-date >= 2026-01-01',
+               method='POST', body={'query': 'publication-date>=20260101',
                                      'fields': ['publication-number', 'notice-title', 'publication-date'],
                                      'page': 1, 'limit': 1, 'scope': 'ALL', 'paginationMode': 'PAGE_NUMBER'},
                schema='ted'),
@@ -127,6 +127,7 @@ async def probe(client: httpx.AsyncClient, spec: SourceSpec):
             return entry
         raw = response.content
         if len(raw) > 3_000_000:
+            entry['response_size'] = len(raw)
             entry['status'] = 'response_too_large'
             return entry
         entry['response_size'] = len(raw)

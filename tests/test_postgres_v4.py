@@ -67,7 +67,7 @@ def test_http_readiness_returns_true_only_with_migrated_database(monkeypatch):
     from app.api import app
     monkeypatch.setenv('EVIDENCE_X_API_KEY','pg-test-admin-key-long-and-private-0001')
     with TestClient(app) as client:
-        result=client.get('/health/ready')
+        result=client.get('/health/ready',headers={'X-Evidence-Key':'pg-test-admin-key-long-and-private-0001'})
         assert result.status_code == 200, result.text
         data=result.json()
         assert data['database']=='postgresql'
