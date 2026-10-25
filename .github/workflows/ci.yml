@@ -13,5 +13,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q app
       - run: python -m pytest -q
+      - name: Verify fresh schema migration
+        run: DATABASE_URL=sqlite:///./ci_schema.db alembic upgrade head
+      - name: Verify migration state
+        run: DATABASE_URL=sqlite:///./ci_schema.db alembic current
         env:
           EVIDENCE_X_API_KEY: local_only_test_token_random_1234567890

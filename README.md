@@ -57,7 +57,7 @@ Official documentation:
 - `GET /v2/dossiers/{entity_id}.json` is the canonical dated evidence inventory containing verified local checksums, provenance, review status, contradictions and methodological limits.
 - `GET /v2/dossiers/{entity_id}.pdf` is a human-readable interpretation of that JSON, not a court-certified report.
 - `GET /v2/dossiers/{entity_id}.zip` creates an **independently verifiable research packet**: JSON, PDF, each captured original in `evidence/`, plus `packet-manifest.json` with per-file SHA-256 and canonical JSON snapshot hash. It fails closed on a corrupt source, and enforces size/item caps.
-- Offline verification: `python -m app.verify path/to/evidence-x-research-packet.zip` (also available as `app.archive.verify_packet`). This checks tampering *within the archive*, **not whether a source published true claims, when it was published, or its legal admissibility**.
+- Offline verification: `from app.archive import verify_packet; print(verify_packet(open('packet.zip','rb').read()))`. This checks tampering *within the archive*, **not whether a source published true claims, when it was published, or its legal admissibility**.
 - `GET /audit/verify` checks the local hash-linked audit chain. The database remains mutable by administrators; external trusted timestamps, digital signatures, and immutable retention are **not yet implemented**.
 
 ## Automated selective polling

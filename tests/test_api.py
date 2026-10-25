@@ -20,7 +20,8 @@ def test_http_auth_and_created_entities():
         with TestClient(app) as cli:
             assert cli.get('/health').status_code == 200
             # A separate test below verifies auth without dependency overrides.
-            assert cli.get('/entities').status_code == 200  # session explicitly replaced in this integration fixture
+            assert cli.get('/entities').status_code == 401  # v0.3 RBAC remains enforced despite session override
+            assert cli.get('/entities', headers={'X-Evidence-Key':'local_only_test_token_random_1234567890'}).status_code == 200
             key = {'X-Evidence-Key':'local_only_test_token_random_1234567890'}
             r = cli.post('/entities', json={'name': 'Test Official Agency', 'kind': 'authority'}, headers=key)
             assert r.status_code == 200

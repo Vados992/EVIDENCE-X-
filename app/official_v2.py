@@ -248,7 +248,10 @@ async def cordis_search(db: Session, organisation: str, transport=None):
     raw, url, _ = await fetch_official(CORDIS_BULK, limit=MAX_ARCHIVE, transport=transport)
     matches = _filtered_archive(raw, term)
     src = capture(db, 'cordis_bulk_horizon', 'horizon:monthly-export', url, raw, 'application/zip')
+    from .reconcile_v3 import import_cordis_matches
+    imported = import_cordis_matches(db, src.id, matches)
     return {'source_id': src.id, 'sha256': src.sha256, 'matches': matches,
+            'canonical_records_imported': imported,
             'interpretation': 'CORDIS values may report commitments/allocations, not cash transfers; no links auto-established.'}
 
 

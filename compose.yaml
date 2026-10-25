@@ -1,14 +1,52 @@
 services:
+  postgres:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evidence_x
+      POSTGRES_USER: evidence_x
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set long database password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evidence_x -d evidence_x"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://evidence_x:${POSTGRES_PASSWORD:?Set database password}@postgres:5432/evidence_x
+      EVIDENCE_X_REQUIRE_ENCRYPTION: "1"
+      EVIDENCE_X_EVIDENCE_KEY: ${EVIDENCE_X_EVIDENCE_KEY:?Set 32-byte Fernet key}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
   api:
     build: .
     restart: unless-stopped
-    environment:
-      EVIDENCE_X_API_KEY: ${EVIDENCE_X_API_KEY:?Set a secret API key of 24+ characters}
-      DATABASE_URL: sqlite:////service/data/evidence_x.db
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8018"]
+    environment: &common_env
+      DATABASE_URL: postgresql+psycopg://evidence_x:${POSTGRES_PASSWORD:?Set database password}@postgres:5432/evidence_x
+      EVIDENCE_X_API_KEY: ${EVIDENCE_X_API_KEY:?Set 32+ character admin key}
+      EVIDENCE_X_KEY_ROLES_JSON: ${EVIDENCE_X_KEY_ROLES_JSON:-{}}
+      EVIDENCE_X_REQUIRE_ENCRYPTION: "1"
+      EVIDENCE_X_EVIDENCE_KEY: ${EVIDENCE_X_EVIDENCE_KEY:?Set Fernet key}
+      EVIDENCE_X_SIGNING_PRIVATE_KEY: ${EVIDENCE_X_SIGNING_PRIVATE_KEY:-}
+      EVIDENCE_X_SIGNING_KEY_ID: ${EVIDENCE_X_SIGNING_KEY_ID:-}
+      EVIDENCE_X_TRUSTED_SIGNERS_JSON: ${EVIDENCE_X_TRUSTED_SIGNERS_JSON:-{}}
+      COMPANIES_HOUSE_API_KEY: ${COMPANIES_HOUSE_API_KEY:-}
     ports:
       - "127.0.0.1:8018:8018"
-    volumes:
-      - evidence_data:/service/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     read_only: true
     tmpfs:
       - /tmp
@@ -19,25 +57,24 @@ services:
     restart: unless-stopped
     command: ["python", "-m", "app.worker", "--loop"]
     environment:
-      EVIDENCE_X_API_KEY: ${EVIDENCE_X_API_KEY:?Set a secret API key}
-      DATABASE_URL: sqlite:////service/data/evidence_x.db
+      <<: *common_env
       EVIDENCE_X_GLEIF_LEIS: ${EVIDENCE_X_GLEIF_LEIS:-}
       EVIDENCE_X_TED_QUERIES: ${EVIDENCE_X_TED_QUERIES:-[]}
-      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-21600}
       EVIDENCE_X_FT_KEYWORDS: ${EVIDENCE_X_FT_KEYWORDS:-[]}
       EVIDENCE_X_FR_SIRENS: ${EVIDENCE_X_FR_SIRENS:-}
-      EVIDENCE_X_UK_NUMBERS: ${EVIDENCE_X_UK_NUMBERS:-}
-      COMPANIES_HOUSE_API_KEY: ${COMPANIES_HOUSE_API_KEY:-}
       EVIDENCE_X_EURLEX_CELEX: ${EVIDENCE_X_EURLEX_CELEX:-}
       EVIDENCE_X_INCLUDE_BULK: ${EVIDENCE_X_INCLUDE_BULK:-0}
       EVIDENCE_X_CORDIS_KEYWORDS: ${EVIDENCE_X_CORDIS_KEYWORDS:-[]}
       EVIDENCE_X_INTERESTS_TERMS: ${EVIDENCE_X_INTERESTS_TERMS:-[]}
-    volumes:
-      - evidence_data:/service/data
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-21600}
+      EVIDENCE_X_BORME_DATES: ${EVIDENCE_X_BORME_DATES:-[]}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     read_only: true
     tmpfs:
       - /tmp
     security_opt:
       - no-new-privileges:true
 volumes:
-  evidence_data:
+  postgres_data:
