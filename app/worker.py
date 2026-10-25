@@ -16,6 +16,7 @@ from .connectors import gleif_import, ted_search
 from .official_v2 import (funding_tenders_search, france_company, uk_company,
                           cordis_search, declarations_search, eurlex_case)
 from .db import Session, init_db, Run, now
+from .structured_v5 import cordis_grant, funding_search_structured, cellar_judgment, cellar_sparql_case
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 log = logging.getLogger("evidence_x.worker")
@@ -78,7 +79,7 @@ async def cycle():
                     run.result_count = len(result.get('matches', [])) if 'matches' in result else 1
                     db.commit()
                     summary[provider + '_success'] = summary.get(provider + '_success', 0) + 1
-                    log.info('%s: processed %s, captured %s', provider, target, result['source_id'])
+                    log.info('%s: processed %s, captured %s', provider, target, result.get('source_id') or result.get('metadata_source_id'))
                 except Exception as exc:
                     db.rollback()
                     with Session() as failed:
@@ -103,6 +104,16 @@ async def cycle():
     if os.getenv('EVIDENCE_X_INCLUDE_BULK', '0') == '1':
         await action('cordis', parsed('EVIDENCE_X_CORDIS_KEYWORDS')[:3], cordis_search, sleep=3, min_days=27)
         await action('interests', parsed('EVIDENCE_X_INTERESTS_TERMS')[:3], declarations_search, sleep=3, min_days=27)
+    # Opt-in structured public EU data. Targets are bounded and jobs are stateful.
+    if os.getenv('EVIDENCE_X_V5_ENABLED', '0') == '1':
+        await action('cordis_grant_v5', parsed('EVIDENCE_X_V5_CORDIS_GRANTS')[:3], cordis_grant,
+                     sleep=2, min_days=27)
+        await action('funding_structured_v5', parsed('EVIDENCE_X_V5_FUNDING_TERMS')[:10],
+                     funding_search_structured, sleep=2, min_days=7)
+        await action('cellar_judgment_v5', parsed('EVIDENCE_X_V5_CELEX_IDS')[:10],
+                     cellar_judgment, sleep=2, min_days=30)
+        await action('cellar_sparql_v5', parsed('EVIDENCE_X_V5_CELEX_IDS')[:10],
+                     cellar_sparql_case, sleep=2, min_days=30)
     return summary
 
 
