@@ -1,0 +1,35 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      EVIDENCE_X_API_KEY: ${EVIDENCE_X_API_KEY:?Set a secret API key of 24+ characters}
+      DATABASE_URL: sqlite:////service/data/evidence_x.db
+    ports:
+      - "127.0.0.1:8018:8018"
+    volumes:
+      - evidence_data:/service/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker", "--loop"]
+    environment:
+      EVIDENCE_X_API_KEY: ${EVIDENCE_X_API_KEY:?Set a secret API key}
+      DATABASE_URL: sqlite:////service/data/evidence_x.db
+      EVIDENCE_X_GLEIF_LEIS: ${EVIDENCE_X_GLEIF_LEIS:-}
+      EVIDENCE_X_TED_QUERIES: ${EVIDENCE_X_TED_QUERIES:-[]}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-21600}
+    volumes:
+      - evidence_data:/service/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  evidence_data:
