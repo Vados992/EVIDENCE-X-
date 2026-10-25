@@ -19,7 +19,7 @@ def test_http_auth_and_created_entities():
     try:
         with TestClient(app) as cli:
             assert cli.get('/health').status_code == 200
-            assert cli.get('/entities').status_code == 401 or cli.get('/entities').status_code == 200  # overridden session bypasses its nested dependency
+            assert cli.get('/gleif/search?q=Example').status_code == 401  # protected without key
             key = {'X-Evidence-Key':'local_only_test_token_random_1234567890'}
             r = cli.post('/entities', json={'name': 'Test Official Agency', 'kind': 'authority'}, headers=key)
             assert r.status_code == 200

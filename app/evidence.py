@@ -16,7 +16,7 @@ from .db import Audit, Claim, ClaimSource, Edge, Entity, Source
 ALLOWED_DOCUMENT_HOSTS = {
     "eur-lex.europa.eu", "curia.europa.eu", "commission.europa.eu",
     "ec.europa.eu", "eca.europa.eu", "www.eca.europa.eu",
-    "publications.europa.eu", "cordis.europa.eu", "www.cordis.europa.eu",
+    "publications.europa.eu", "op.europa.eu", "cordis.europa.eu", "www.cordis.europa.eu",
     "ted.europa.eu", "api.ted.europa.eu", "www.gleif.org", "api.gleif.org",
     "europarl.europa.eu", "www.europarl.europa.eu", "data.europa.eu",
 }

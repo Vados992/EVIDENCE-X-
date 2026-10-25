@@ -56,6 +56,7 @@ def test_ssrf_allowlist_rejects_redirect_tricks():
         with pytest.raises(ValueError):
             validate_url(url)
     assert validate_url('https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036')
+    assert validate_url('https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html')
 
 
 def test_path_requires_explicit_sourced_edges(db):
