@@ -139,3 +139,16 @@ def test_v5_write_routes_use_existing_auth_firewall(monkeypatch):
                            headers={'X-Evidence-Key':'fixture_admin_key_longer_than_32_chars_abcdef'}).status_code == 422
         assert client.post('/v5/official/funding/search/a',
                            headers={'X-Evidence-Key':'fixture_admin_key_longer_than_32_chars_abcdef'}).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_public_probe_reports_per_provider_without_claims():
+    from tools.probe_structured_v5 import probe
+    def handler(req):
+        if req.url.host == 'api.tech.ec.europa.eu':
+            return httpx.Response(200,json={'results':[]})
+        return httpx.Response(200,content=b'<notice>62023TJ0036</notice>',headers={'Content-Type':'application/xml'})
+    out=await probe(transport=mock(handler),include_cordis=False)
+    assert out['observations'][0]['state']=='mapped_container'
+    assert out['observations'][1]['state']=='metadata_xml_only_not_judgment'
+    assert out['observations'][2]['state']=='skipped_opt_in_required'

@@ -1,0 +1,40 @@
+name: EVIDENCE-X structured EU source contracts
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      include_cordis:
+        description: 'Probe entire monthly CORDIS export (may consume tens of MB)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '20 9 * * 1'
+permissions:
+  contents: read
+jobs:
+  structured-source-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Public endpoint observations (not provider certification)
+        run: |
+          if [[ "${{ github.event_name }}" == 'schedule' || "${{ inputs.include_cordis }}" == 'true' ]]; then
+            python -m tools.probe_structured_v5 --include-cordis --output validation/structured-provider-probe.json
+          else
+            python -m tools.probe_structured_v5 --output validation/structured-provider-probe.json
+          fi
+      - name: Store status receipt even when some providers are blocked
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-x-structured-probe-${{ github.run_id }}
+          path: validation/structured-provider-probe.json
+          if-no-files-found: warn
+          retention-days: 14
