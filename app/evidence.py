@@ -7,7 +7,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import select, text
+from .security_v3 import CURRENT_ACTOR
 from sqlalchemy.orm import Session
 
 from .db import Audit, Claim, ClaimSource, Edge, Entity, Source
@@ -21,6 +22,9 @@ ALLOWED_DOCUMENT_HOSTS = {
     "europarl.europa.eu", "www.europarl.europa.eu", "data.europa.eu",
     "api.tech.ec.europa.eu", "recherche-entreprises.api.gouv.fr",
     "api.company-information.service.gov.uk", "find-and-update.company-information.service.gov.uk",
+    "www.boe.es", "registo.justica.gov.pt", "justica.gov.pt",
+    "irn.justica.gov.pt", "www.handelsregister.de", "www.unternehmensregister.de",
+    "www.bundesanzeiger.de", "www.registradores.org", "sede.registradores.org",
 }
 
 
@@ -46,6 +50,13 @@ def digest(raw: bytes) -> str:
 
 
 def append_audit(db: Session, action: str, body: dict, actor="system"):
+    current = CURRENT_ACTOR.get()
+    if current != 'system' and actor in ('system', 'local_researcher'):
+        actor = current
+    if db.get_bind().dialect.name == 'postgresql':
+        # Transaction-scoped serialization: prevents competing writers from creating
+        # two audit rows with the same previous_hash.
+        db.execute(text('SELECT pg_advisory_xact_lock(9054179021)'))
     previous = db.scalars(select(Audit).order_by(Audit.seq.desc()).limit(1)).first()
     before = previous.entry_hash if previous else "0" * 64
     body_json = encode(body)

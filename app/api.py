@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from .connectors import UpstreamError, gleif_candidates, gleif_import, import_csv, official_document, ted_search
 from .db import Claim, ClaimSource, Edge, Entity, Run, Session as DbSession, Source, init_db
+from .security_v3 import identify, require_minimum, production_check, CURRENT_ACTOR
 from .evidence import add_edge, append_audit, dossier, find_paths, verify_audit
 
 
@@ -19,20 +20,20 @@ from .evidence import add_edge, append_audit, dossier, find_paths, verify_audit
 async def lifespan(app):
     if not os.getenv("EVIDENCE_X_API_KEY") or len(os.environ["EVIDENCE_X_API_KEY"]) < 24:
         raise RuntimeError("Set EVIDENCE_X_API_KEY to a random secret of at least 24 characters")
+    production_check(os.getenv("DATABASE_URL", "sqlite:///./evidence_x.db"))
     init_db()
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.2.1", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.3.0", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
 def authenticated(x_evidence_key: str | None = Header(default=None)):
-    key = os.getenv("EVIDENCE_X_API_KEY", "")
-    import hmac
-    if not key or not x_evidence_key or not hmac.compare_digest(x_evidence_key, key):
+    person = identify(x_evidence_key)
+    if person is None:
         raise HTTPException(401, "Valid X-Evidence-Key header required")
-    return "local_researcher"
+    return person.actor
 
 
 def session(_actor: str = Depends(authenticated)):
@@ -86,7 +87,7 @@ class CsvIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.2.1", "external_data_verified": False}
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.3.0", "external_data_verified": False}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -255,3 +256,33 @@ def audit_check(db: Session = Depends(session)):
 from .v2_api import router as router_v2, plug_db
 plug_db(None)
 app.include_router(router_v2)
+
+
+# RBAC applies to original v0.1/v0.2 routes as well as /v3.
+# Static console, health and OpenAPI metadata contain no investigation data.
+from fastapi import Request
+from starlette.responses import JSONResponse as StarletteJSONResponse
+
+@app.middleware("http")
+async def role_firewall(request: Request, call_next):
+    path = request.url.path
+    if path in ("/", "/health", "/docs", "/openapi.json", "/redoc"):
+        return await call_next(request)
+    principal = identify(request.headers.get("x-evidence-key"))
+    if not principal:
+        return StarletteJSONResponse({"detail":"Authentication required"}, status_code=401)
+    request.state.principal = principal
+    level = 'viewer' if request.method in ('GET','HEAD','OPTIONS') else 'investigator'
+    if ('/review' in path or path.endswith('/attested.zip')):
+        level = 'reviewer'
+    if not require_minimum(principal, level):
+        return StarletteJSONResponse({"detail":f"{level} role required"},status_code=403)
+    token = CURRENT_ACTOR.set(principal.actor)
+    try:
+        return await call_next(request)
+    finally:
+        CURRENT_ACTOR.reset(token)
+
+from . import v3_api as v3
+v3.register()
+app.include_router(v3.router)

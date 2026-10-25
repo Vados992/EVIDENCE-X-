@@ -213,10 +213,46 @@ def forensic_dossier(db: Session, entity_id: str):
                                'integrity_ok': s.sha256 == actual,
                                'retrieved_at': s.retrieved_at.isoformat(),
                                'origin_status': s.source_status})
-    doc['methodology'] = {'artifact': 'Evidence-first forensic export v0.2',
+    # Non-destructive reconciled records become visible to legal reviewers but are
+    # clearly marked as candidates; similarity/project link is never cash-flow proof.
+    from .reconcile_v3 import RegistryRecord, RecordLink
+    identity_pairs = {(i.namespace.upper(),i.value.upper()) for i in identities}
+    if db.get(Entity, entity_id).lei:
+        identity_pairs.add(('LEI', db.get(Entity, entity_id).lei.upper()))
+    canonical = []
+    for record in db.scalars(select(RegistryRecord).limit(1000)):
+        keys = json.loads(record.identifiers_json)
+        matches = sorted(k for k,v in keys.items() if (k.upper(),v.upper()) in identity_pairs)
+        if record.entity_id != entity_id and not matches:
+            continue
+        canonical.append({'id':record.id,'kind':record.kind,'external_id':record.external_id,
+                          'source_id':record.source_id,'project_reference':record.project_ref,
+                          'legal_name':record.legal_name,'matching_identifiers':matches,
+                          'association_status':'candidate_identifier_match' if record.entity_id != entity_id else 'assigned_entity'})
+        source_ids.add(record.source_id)
+    canonical_ids = {r['id'] for r in canonical}
+    doc['canonical_records'] = canonical
+    doc['reconciliation_links'] = []
+    for link in db.scalars(select(RecordLink).limit(2000)):
+        if link.left_id in canonical_ids or link.right_id in canonical_ids:
+            doc['reconciliation_links'].append({'id':link.id,'left_record':link.left_id,
+                 'right_record':link.right_id,'state':link.state,'signals':json.loads(link.signals_json),
+                 'source_id':link.evidence_source_id,'reviewer_note':link.reviewer_note})
+            if link.evidence_source_id:
+                source_ids.add(link.evidence_source_id)
+    # Regenerate the complete source inventory after adding the canonical records.
+    doc['sources'] = []
+    for sid in sorted(source_ids):
+        s = db.get(Source, sid)
+        doc['sources'].append({'id': s.id, 'provider': s.provider, 'external_id': s.external_id,
+                               'url': s.source_url, 'sha256': s.sha256,
+                               'integrity_ok': s.sha256 == digest(s.payload),
+                               'retrieved_at': s.retrieved_at.isoformat(),
+                               'origin_status': s.source_status})
+    doc['methodology'] = {'artifact': 'Evidence-first forensic export v0.3',
         'standard': 'For independent counsel review, not a judicial determination',
         'inference': 'No graph path, similarity or funding commitment implies misconduct or completed cash flow.',
-        'procedural_limits': 'No independent certified timestamp/signature; source authenticity and legal admissibility require counsel assessment.'}
+        'procedural_limits': 'Standalone PDF/JSON has no independent certified timestamp. An optional separately signed research envelope requires pinned-key validation; eIDAS qualification and legal admissibility require independent assessment.'}
     # Snapshot hash excludes own hash; canonical JSON for independent recomputation.
     doc['snapshot_sha256'] = digest(encode(doc).encode('utf-8'))
     return doc

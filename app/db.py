@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, create_engine, event
+from .security_v3 import EncryptedEvidence
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -37,7 +38,7 @@ class Source(Base):
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
     media_type: Mapped[str] = mapped_column(String(100), nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
-    payload: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    payload: Mapped[bytes] = mapped_column(EncryptedEvidence, nullable=False)
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     source_status: Mapped[str] = mapped_column(String(32), default="retrieved")
     # retrieved != verified assertions; hashes attest local bytes, not original truth.
@@ -120,7 +121,15 @@ Session = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def init_db(eng=None):
-    Base.metadata.create_all(bind=eng or engine)
+    target = eng or engine
+    if target.dialect.name == "postgresql":
+        # PostgreSQL deployments use `alembic upgrade head`, never implicit DDL.
+        from sqlalchemy import inspect
+        tables = inspect(target).get_table_names()
+        if "alembic_version" not in tables:
+            raise RuntimeError("PostgreSQL schema is not migrated: run alembic upgrade head")
+        return
+    Base.metadata.create_all(bind=target)
 
 # v0.2: additive schema. Existing deployments keep previous records; do not remove/rename tables.
 from sqlalchemy import Numeric, UniqueConstraint

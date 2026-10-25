@@ -34,4 +34,52 @@ async function frImport(){await request(()=>api('/v2/registry/fr/'+encodeURIComp
 async function picImport(){await request(()=>api('/v2/funding/organisation/'+encodeURIComponent(v('pic')),'POST'));await refresh()}
 async function caseImport(){await request(()=>api('/v2/courts/eurlex/'+encodeURIComponent(v('celex')),'POST'));await refresh()}
 async function downloadDossier(){try{const r=await fetch('/v2/dossiers/'+encodeURIComponent(v('subject'))+'.pdf',{headers:{'X-Evidence-Key':v('key')}});if(!r.ok)throw Error(r.status+' '+(await r.text()).slice(0,300));const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='evidence-x-dossier.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)}catch(e){out({error:e.message})}}
-</script></body></html>
+</script></body>
+<!-- investigation graph interactions powered by bundled SVG, no external CDN -->
+<style>
+.graph-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#abc3dc}
+.graph-controls label{margin:0}.graph-controls input{width:auto;display:inline-block}
+#node-info{font-size:12px;padding:10px;border:1px solid #38506a;border-radius:8px;min-height:34px}
+#graph{cursor:grab;touch-action:none}#graph:active{cursor:grabbing}
+</style>
+<script>
+(function(){
+const svg=document.querySelector('#graph');
+const panel=document.createElement('div');panel.className='graph-controls';
+const choose=document.createElement('select');choose.style.width='auto';
+[['all','All links'],['reviewed','Reviewed only'],['financial','Financial records'],['candidate','Reconciliation candidates']].forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t;choose.append(o)});
+const load=document.createElement('button');load.textContent='Load interactive research graph';
+const search=document.createElement('input');search.placeholder='Filter node names';search.style.maxWidth='225px';
+const detail=document.createElement('div');detail.id='node-info';detail.textContent='Select a node or link to inspect source identifiers and review state.';
+svg.parentNode.insertBefore(panel,svg);panel.append(load,choose,search);svg.parentNode.insertBefore(detail,svg.nextSibling);
+const ns='http://www.w3.org/2000/svg';let raw=null,zoom=1,offsetX=0,offsetY=0,drag=null;
+function element(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e}
+function draw(){if(!raw)return;svg.replaceChildren();svg.setAttribute('viewBox','0 0 920 450');
+ const state=choose.value, filter=search.value.trim().toLowerCase();
+ const links=raw.edges.filter(e=>state==='all'||(state==='reviewed'&&e.state==='reviewed')||(state==='financial'&&e.type==='financial')||(state==='candidate'&&e.type==='candidate'));
+ const targetIDs=new Set(links.flatMap(e=>[e.source,e.target]));
+ const nodes=raw.nodes.filter(e=>(!filter||e.name.toLowerCase().includes(filter))&&(targetIDs.has(e.id)||filter)).slice(0,160);
+ const byID=new Map(nodes.map((e,i)=>[e.id,i]));const pos=nodes.map((_,i)=>{
+   const ring=Math.floor(Math.sqrt(i));const theta=i*2.399963229728653;
+   return{x:460+Math.cos(theta)*Math.min(350,35+ring*38),y:225+Math.sin(theta)*Math.min(195,25+ring*22)};
+ });
+ const layer=element('g',{transform:`translate(${offsetX},${offsetY}) scale(${zoom})`});svg.append(layer);
+ for(const edge of links){if(!byID.has(edge.source)||!byID.has(edge.target))continue;
+ const p=pos[byID.get(edge.source)],q=pos[byID.get(edge.target)];
+ const line=element('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:edge.state.includes('reviewed')?'#70dcc5':edge.type==='financial'?'#ebbf83':'#758ca7','stroke-width':edge.type==='financial'?2.7:1.4,opacity:.72});
+ line.style.cursor='pointer';line.addEventListener('click',e=>{e.stopPropagation();detail.textContent=JSON.stringify(edge,null,2)});layer.append(line)}
+ nodes.forEach((n,i)=>{const p=pos[i],g=element('g',{});g.style.cursor='pointer';
+ g.append(element('circle',{cx:p.x,cy:p.y,r:8,fill:n.kind==='person'?'#f7bf76':n.kind==='project'?'#9dc7ff':'#70dcc5'}));
+ const name=element('text',{x:p.x+11,y:p.y-12,fill:'#e5f0fb','font-size':11});name.textContent=n.name.slice(0,27);g.append(name);
+ g.addEventListener('click',e=>{e.stopPropagation();detail.textContent=JSON.stringify(n,null,2)});layer.append(g)});
+}
+load.onclick=async()=>{try{raw=await api('/v3/graph/combined');zoom=1;offsetX=0;offsetY=0;draw();detail.textContent=`${raw.nodes.length} nodes / ${raw.edges.length} links. Review evidence before relying on a connection.`}catch(e){detail.textContent='API error: '+e.message}};
+choose.onchange=draw;search.oninput=draw;
+svg.addEventListener('wheel',e=>{if(!raw)return;e.preventDefault();zoom=Math.max(.35,Math.min(5,zoom*(e.deltaY>0?.9:1.1)));draw()},{passive:false});
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const box=svg.getBoundingClientRect();offsetX+=(e.clientX-drag.x)*920/box.width;offsetY+=(e.clientY-drag.y)*450/box.height;drag={x:e.clientX,y:e.clientY};draw()});
+svg.addEventListener('pointerup',()=>drag=null);
+})();
+</script>
+
+</html>
