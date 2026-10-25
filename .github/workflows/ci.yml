@@ -2,8 +2,9 @@ name: Verify EVIDENCE-X
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,11 +12,110 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python -m compileall -q app
+      - run: python -m compileall -q app tools
       - run: python -m pytest -q
-      - name: Verify fresh schema migration
+      - name: Verify fresh SQLite schema migration (dev-only)
         run: DATABASE_URL=sqlite:///./ci_schema.db alembic upgrade head
-      - name: Verify migration state
-        run: DATABASE_URL=sqlite:///./ci_schema.db alembic current
+  postgresql-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
         env:
-          EVIDENCE_X_API_KEY: local_only_test_token_random_1234567890
+          POSTGRES_DB: evidence_x_ci
+          POSTGRES_USER: evidence_ci
+          POSTGRES_PASSWORD: ci_only_pg_pw_2026_not_production
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U evidence_ci -d evidence_x_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://evidence_ci:ci_only_pg_pw_2026_not_production@localhost:5432/evidence_x_ci
+      EVIDENCE_X_TEST_PG_DSN: postgresql+psycopg://evidence_ci:ci_only_pg_pw_2026_not_production@localhost:5432/evidence_x_ci
+      EVIDENCE_X_REQUIRE_ENCRYPTION: '1'
+      EVIDENCE_X_API_KEY: pg-test-admin-key-long-and-private-0001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Generate ephemeral CI-only encryption key
+        run: echo "EVIDENCE_X_EVIDENCE_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+      - name: Migrate real PostgreSQL
+        run: alembic upgrade head
+      - name: Verify real PostgreSQL persistence, ciphertext and dossiers
+        run: python -m pytest -q tests/test_postgres_v4.py
+      - name: Show migration version
+        run: alembic current
+  external-provider-compatibility:
+    # Read-only public API probes. Temporary provider failures are evidence of
+    # unavailable validation, NOT a false negative or CI application defect.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Probe primary endpoints and classify responses
+        run: python tools/probe_sources.py --output validation/live-source-probe.json
+      - name: Publish recorded outcome regardless of external availability
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-source-probe
+          path: validation/live-source-probe.json
+          if-no-files-found: warn
+  live-primary-document-case:
+    # Run only on explicit manual request. Needs repository Actions environment
+    # plus a migrated dedicated test PostgreSQL URL and encryption key.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: evidence_x_case
+          POSTGRES_USER: evidence_ci
+          POSTGRES_PASSWORD: ci_only_pg_pw_2026_not_production
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U evidence_ci -d evidence_x_case"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://evidence_ci:ci_only_pg_pw_2026_not_production@localhost:5432/evidence_x_case
+      EVIDENCE_X_REQUIRE_ENCRYPTION: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Generate temporary encryption key
+        run: echo "EVIDENCE_X_EVIDENCE_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+      - run: alembic upgrade head
+      - name: Attempt original document capture and source packet
+        run: python -m tools.validate_case_live --output validation/case_live
+      - name: Upload validation receipt (may be blocked)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: primary-doc-case-receipt
+          path: validation/case_live/case-validation.json
+          if-no-files-found: warn
+      - name: Upload original-source evidence packet (access-controlled workflow artifact)
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: primary-doc-source-evidence-packet
+          path: validation/case_live/case-research-packet.zip
+          if-no-files-found: error

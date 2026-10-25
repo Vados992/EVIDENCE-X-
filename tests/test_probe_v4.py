@@ -1,0 +1,37 @@
+import json
+import httpx
+import pytest
+from tools.probe_sources import run_probes, SourceSpec
+
+
+@pytest.mark.asyncio
+async def test_live_probe_verifies_shape_not_facts():
+    def handler(req):
+        if req.url.path.endswith('/lei-records'):
+            return httpx.Response(200, json={'data': [{'id': 'AAA'}], 'meta': {'pagination': {}}})
+        return httpx.Response(200, json={'results': [{'siren': '123456789'}]})
+    transport = httpx.MockTransport(handler)
+    result = await run_probes(specs=(
+        SourceSpec('GLEIF', 'https://api.gleif.org/api/v1/lei-records', schema='gleif'),
+        SourceSpec('French company registry', 'https://recherche-entreprises.api.gouv.fr/search', schema='france')
+    ), transport=transport)
+    assert [x['status'] for x in result['tests']] == ['compatible_shape', 'compatible_shape']
+    assert all(x['statement'].endswith('NOT inferred') for x in result['tests'])
+    assert all(x['shape_verified'] for x in result['tests'])
+
+
+@pytest.mark.asyncio
+async def test_probe_wrong_schema_is_not_false_absence():
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, json={'items': []}))
+    result = await run_probes((SourceSpec('GLEIF','https://api.gleif.org/api/v1/lei-records', schema='gleif'),), transport)
+    assert result['tests'][0]['status'] == 'shape_incompatible'
+    assert not result['tests'][0]['shape_verified']
+
+
+@pytest.mark.asyncio
+async def test_probe_unavailable_is_not_empty_dataset():
+    def handler(req): raise httpx.ConnectError('offline',request=req)
+    result = await run_probes((SourceSpec('GLEIF','https://api.gleif.org/api/v1/lei-records', schema='gleif'),), httpx.MockTransport(handler))
+    assert result['tests'][0]['status'] == 'network_unavailable'
+    assert result['tests'][0]['http_status'] is None
+    assert 'response_sha256' not in result['tests'][0]

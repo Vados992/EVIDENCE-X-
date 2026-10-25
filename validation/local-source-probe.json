@@ -1,0 +1,96 @@
+{
+  "tool": "EVIDENCE-X Live Source Probe v0.4",
+  "started_utc": "2026-10-25T19:06:01.159140+00:00",
+  "network_scope": "runtime_with_network_access_only",
+  "tests": [
+    {
+      "provider": "GLEIF",
+      "endpoint": "https://api.gleif.org/api/v1/lei-records",
+      "observed_utc": "2026-10-25T19:05:41.121483+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "French company registry",
+      "endpoint": "https://recherche-entreprises.api.gouv.fr/search",
+      "observed_utc": "2026-10-25T19:05:41.126798+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "Spanish BORME index",
+      "endpoint": "https://www.boe.es/datosabiertos/api/borme/sumario/20261023",
+      "observed_utc": "2026-10-25T19:05:46.133669+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "Funding & Tenders PIC example",
+      "endpoint": "https://api.tech.ec.europa.eu/search-api/prod/rest/document/999991722",
+      "observed_utc": "2026-10-25T19:05:46.134980+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "TED notice search",
+      "endpoint": "https://api.ted.europa.eu/v3/notices/search",
+      "observed_utc": "2026-10-25T19:05:51.141523+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "CORDIS public projects",
+      "endpoint": "https://cordis.europa.eu/projects",
+      "observed_utc": "2026-10-25T19:05:51.143290+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "EUR-Lex primary judgment",
+      "endpoint": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036",
+      "observed_utc": "2026-10-25T19:05:56.150831+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    },
+    {
+      "provider": "European Court of Auditors report",
+      "endpoint": "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html",
+      "observed_utc": "2026-10-25T19:05:56.152891+00:00",
+      "network_checked": true,
+      "http_status": null,
+      "shape_verified": false,
+      "status": "network_unavailable",
+      "statement": "Presence/absence of matching records NOT inferred",
+      "error_type": "ConnectError"
+    }
+  ],
+  "conclusion": "Compatibility checks, NOT source authentication or findings of misconduct."
+}
