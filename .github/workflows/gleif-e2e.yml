@@ -19,7 +19,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd 'pg_isready -U evidence_x_ci -d evidence_x_ci'
+          --health-cmd "pg_isready -U evidence_x_ci -d evidence_x_ci"
           --health-interval 5s --health-timeout 5s --health-retries 15
     env:
       DATABASE_URL: postgresql+psycopg://evidence_x_ci:local_ci_only_not_a_production_credential@127.0.0.1:5432/evidence_x_ci
