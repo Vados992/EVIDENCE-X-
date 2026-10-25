@@ -8,8 +8,11 @@ from urllib.parse import quote
 
 import httpx
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-from .evidence import capture, encode, upsert_lei, validate_url
+from .db import RegistryIdentifier
+
+from .evidence import capture, encode, upsert_lei, validate_url, append_audit
 
 GLEIF_URL = "https://api.gleif.org/api/v1"
 TED_URL = "https://api.ted.europa.eu/v3/notices/search"
@@ -68,6 +71,20 @@ async def gleif_import(db: Session, lei: str, transport=None):
         raise UpstreamError("GLEIF record has no legal name")
     src = capture(db, "gleif", lei, effective, raw, "application/json")
     item = upsert_lei(db, lei, name, (ent.get("legalAddress") or {}).get("country"))
+    # Crucial provenance: the source must be associated with the entity so it is
+    # actually included in the dossier and in the exported independent ZIP.
+    # An LEI is a legal-entity identifier, NOT proof of beneficial ownership.
+    existing = db.scalars(select(RegistryIdentifier).where(
+        RegistryIdentifier.namespace == 'LEI', RegistryIdentifier.value == lei)).first()
+    if existing and existing.entity_id != item.id:
+        raise UpstreamError('LEI identifier already belongs to a different entity')
+    if not existing:
+        identity = RegistryIdentifier(entity_id=item.id, namespace='LEI', value=lei,
+            country=item.country or 'ZZ', source_id=src.id)
+        db.add(identity)
+        db.flush()
+        append_audit(db, 'register_identifier', {'namespace': 'LEI', 'value': lei,
+                     'entity': item.id, 'source_id': src.id})
     return {"entity_id": item.id, "name": item.name, "lei": lei, "source_id": src.id, "sha256": src.sha256,
             "warning": "Legal entity registration is not proof of beneficial ownership or misconduct."}
 

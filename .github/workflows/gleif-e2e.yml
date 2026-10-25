@@ -1,0 +1,56 @@
+name: EVIDENCE-X additional GLEIF provenance E2E
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence-originals-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: evidence_x_ci
+          POSTGRES_USER: evidence_x_ci
+          POSTGRES_PASSWORD: local_ci_only_not_a_production_credential
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd 'pg_isready -U evidence_x_ci -d evidence_x_ci'
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://evidence_x_ci:local_ci_only_not_a_production_credential@127.0.0.1:5432/evidence_x_ci
+      EVIDENCE_X_REQUIRE_ENCRYPTION: '1'
+      EVIDENCE_X_API_KEY: not_a_production_secret_for_ci_only_1234567
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Ephemeral encryption key
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          from cryptography.fernet import Fernet
+          print('EVIDENCE_X_EVIDENCE_KEY='+Fernet.generate_key().decode())
+          PY
+      - name: Apply Alembic schema to PostgreSQL 16
+        run: alembic upgrade head
+      - name: Confirm current migration revision
+        run: alembic current
+      - name: Complete synthetic PostgreSQL + dossier regression
+        run: python -m tools.operational_v4 --mode fixture --out validation-results/gleif-fixture.json --packet validation-results/gleif-fixture-packet.zip
+      - name: Capture live official GLEIF record + independently check original source in dossier
+        continue-on-error: true
+        run: python -m tools.operational_v4 --mode live --out validation-results/gleif-live.json --packet validation-results/gleif-live-packet.zip
+      - name: Upload evidence validation receipts (do not infer legal authenticity)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-x-gleif-e2e-${{ github.run_id }}
+          path: validation-results/
+          if-no-files-found: warn
+          retention-days: 14
