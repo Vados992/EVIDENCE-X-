@@ -312,3 +312,8 @@ async def role_firewall(request: Request, call_next):
 from . import v3_api as v3
 v3.register()
 app.include_router(v3.router)
+
+# v0.5 official structured ingest; global auth/RBAC firewall remains active.
+from . import v5_api as v5
+v5.register()
+app.include_router(v5.router)
