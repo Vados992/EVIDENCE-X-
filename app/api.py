@@ -23,7 +23,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.2.0", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.2.1", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
@@ -86,7 +86,7 @@ class CsvIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.2.0", "external_data_verified": False}
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.2.1", "external_data_verified": False}
 
 
 @app.get("/", response_class=HTMLResponse)
