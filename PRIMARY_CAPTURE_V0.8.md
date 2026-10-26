@@ -14,3 +14,7 @@
 Run: `python -m tools.pfizer_primary_capture_v8 --output validation/pfizer-first-party-2026-10-26`, then `python -m tools.verify_pfizer_v8 <zip> --output <json>`. CI executes a read-only live version. Operator must inspect actual receipts: green CI means the collector and verifier ran, **not** all sources were captured.
 
 **v0.8.1 hardening:** SEC CIK comparison normalizes leading zeros; European Ombudsman PDF is included as an alternate first-party document; independent verifier checks first two PDF pages for canonical case/contract markers using pypdf. Do not treat an institution-issued press release as a court judgment.
+
+## EVIDENCE-X-native inventory replay
+
+Use `python -m tools.import_pfizer_evidence_v8 --bundle <originals.zip> --db-url sqlite:////absolute/path/to/isolated_new_test.sqlite --output <dir>` with `EVIDENCE_X_EVIDENCE_KEY` and `EVIDENCE_X_REQUIRE_ENCRYPTION=1`. Never point this staging command at a live investigative DB. The importer requires an independently verified ZIP, registers all SQLAlchemy models, preserves original bytes in an encrypted staging database, attaches each original as **context only**, then exports and verifies an EVIDENCE-X-native ZIP. All claims remain `under_review`. The provided artifacts do not include the staging DB or a decryption key.
