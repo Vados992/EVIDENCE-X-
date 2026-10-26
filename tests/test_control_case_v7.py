@@ -32,8 +32,7 @@ def synthetic_zip(duplicated=False, amount=True):
 def synthetic_lei_json():
     return {'data':{'id':LEI,'attributes':{'entity':{
       'legalName':{'name':TARGET},'legalAddress':{'country':'DE','city':'Taufkirchen'},
-      'registrationAuthority':{'registrationAuthorityID':'RA000304',
-          'registrationAuthorityEntityID':'HRB 107648'},'status':'ACTIVE'},
+      'registeredAt':{'id':'RA000304'},'registeredAs':'HRB 107648','status':'ACTIVE'},
       'registration':{'status':'ISSUED'}}}}
 
 
@@ -77,7 +76,9 @@ def test_missing_or_ambiguous_exact_participant_fails_closed():
 
 
 def test_gleif_identifier_must_match():
-    assert gleif_registration(json.dumps(synthetic_lei_json()).encode(),LEI)['national_registration_as_reported_by_gleif']=='HRB 107648'
+    reg=gleif_registration(json.dumps(synthetic_lei_json()).encode(),LEI)
+    assert reg['national_registration_as_reported_by_gleif']=='HRB 107648'
+    assert reg['registry_authority_as_reported_by_gleif']=='RA000304'
     with pytest.raises(Exception): gleif_registration(json.dumps(synthetic_lei_json()).encode(),'DIFFERENTLEI')
 
 
