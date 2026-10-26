@@ -12,3 +12,5 @@
 - Human legal review and individually cited source-to-claim reconciliation are required before any `under_review` claim may be promoted. This release deliberately does not do that.
 
 Run: `python -m tools.pfizer_primary_capture_v8 --output validation/pfizer-first-party-2026-10-26`, then `python -m tools.verify_pfizer_v8 <zip> --output <json>`. CI executes a read-only live version. Operator must inspect actual receipts: green CI means the collector and verifier ran, **not** all sources were captured.
+
+**v0.8.1 hardening:** SEC CIK comparison normalizes leading zeros; European Ombudsman PDF is included as an alternate first-party document; independent verifier checks first two PDF pages for canonical case/contract markers using pypdf. Do not treat an institution-issued press release as a court judgment.
