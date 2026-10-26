@@ -118,3 +118,41 @@ def verify_court_identity(db: Session, document_id: str, decision: str, reviewer
     append_audit(db,'v6_court_identity_reviewed',{'document_id':doc.id,'state':doc.review_state},actor=reviewer)
     return {'document_id':doc.id,'review_state':doc.review_state,'sha256':src.sha256,
             'warning':'Identity review does not determine guilt, legal holdings, or admissibility.'}
+
+
+async def resolve_official_court_celex(db: Session, celex: str, language='en', *, transport=None):
+    """Resolve official CELLAR/SPARQL candidate by CELEX, then preserve source and review gate.
+
+    Reuses the versioned v5 official SPARQL adapter. A blocked PDF means *metadata only*.
+    No second copy is fabricated from snippets or from nonofficial mirrors.
+    """
+    from .structured_v5 import cellar_sparql_case
+    if not CELEX_PATTERN.fullmatch(celex):
+        raise ValueError('Invalid CELEX identifier')
+    if language not in {'en','fr','de','es','pt'}:
+        raise ValueError('Unsupported language for official SPARQL resolution')
+    receipt=await cellar_sparql_case(db,celex,language,transport=transport)
+    if not receipt.get('document'):
+        return {'status':'metadata_only_no_official_pdf', 'celex':celex,
+                'metadata_source_id':receipt.get('source_id'),
+                'candidate_count':receipt.get('pdf_candidates',0),
+                'warning':'Official judicial original not captured; no court text is available for automated assertion.'}
+    ref=receipt['document']
+    src=db.get(Source,ref['source_id'])
+    if not src or hashlib.sha256(src.payload).hexdigest()!=src.sha256:
+        raise UpstreamError('Source content failed integrity authentication')
+    _court_host(src.source_url)
+    if not src.payload.startswith(b'%PDF-') or b'%%EOF' not in src.payload[-4096:]:
+        raise UpstreamError('Downloaded candidate is not a complete signed-off PDF structure')
+    doc=db.scalar(select(CourtDocument).where(CourtDocument.source_id==src.id,
+                     CourtDocument.celex==celex,CourtDocument.language==language))
+    if not doc:
+        doc=CourtDocument(celex=celex,language=language,source_id=src.id,
+                          retrieved_url=src.source_url,format='PDF')
+        db.add(doc);db.flush()
+        append_audit(db,'v6_court_original_resolved',{'id':doc.id,'sha256':src.sha256,
+                      'celex':celex,'source_id':src.id})
+    return {'status':'pdf_captured_pending_identity_review','celex':celex,
+            'document_id':doc.id,'source_id':src.id,'sha256':src.sha256,
+            'metadata_source_id':receipt.get('source_id'),
+            'warning':'Exact official PDF bytes saved, but document meaning/identity await independent review.'}

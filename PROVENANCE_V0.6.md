@@ -35,6 +35,7 @@ In a **backed-up staging DB**, apply `DATABASE_URL='postgresql+psycopg://...' al
 - `GET /v6/financial/trace?start_id=...&end_id=...` — approved, unbroken payment path or no documentary coverage.
 - `GET /v6/dossiers/projects/{project_ref}.json` and `.pdf` — inspect sources and limits.
 - `POST /v6/courts/original` — authorized official HTTPS PDF retrieval (never bypass blocks).
+- `POST /v6/courts/resolve/{celex}?language=en` — automatic official CELLAR SPARQL discovery, bounded PDF retrieval and explicit `metadata_only_no_official_pdf` when blocked.
 - `POST /v6/courts/{document_id}/review` — independent document identity review.
 
 ## Reproduce tests

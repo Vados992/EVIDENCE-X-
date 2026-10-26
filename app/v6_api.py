@@ -11,7 +11,7 @@ from .connectors import UpstreamError
 from .lineage_v6 import (register_participation, beneficiary_candidates, review_beneficiary,
                          propose_payment_link, review_payment_link, trace_documented_payments,
                          beneficiary_dossier)
-from .courts_v6 import capture_court_document, verify_court_identity
+from .courts_v6 import capture_court_document, verify_court_identity, resolve_official_court_celex
 from .import_v6 import extract_cordis_beneficiaries
 from .structured_v5 import cordis_grant
 from .security_v3 import require_minimum
@@ -143,6 +143,14 @@ def register():
     async def court(data:CourtIn,db:Session=Depends(session)):
         try:
             result=await capture_court_document(db,data.celex,data.language,data.official_url)
+            db.commit();return result
+        except (UpstreamError,ValueError) as exc:
+            db.rollback();raise HTTPException(422 if isinstance(exc,ValueError) else 502,str(exc))
+
+    @router.post('/courts/resolve/{celex}')
+    async def court_by_celex(celex:str,language:str='en',db:Session=Depends(session)):
+        try:
+            result=await resolve_official_court_celex(db,celex,language)
             db.commit();return result
         except (UpstreamError,ValueError) as exc:
             db.rollback();raise HTTPException(422 if isinstance(exc,ValueError) else 502,str(exc))

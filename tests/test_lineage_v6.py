@@ -165,3 +165,30 @@ async def test_offdomain_redirect_rejected(db):
     with pytest.raises(UpstreamError,match='outside trusted'):
         await capture_court_document(db,'62023TJ0036','en',
                 'https://publications.europa.eu/resource/celex/62023TJ0036',transport=httpx.MockTransport(redirect))
+
+@pytest.mark.asyncio
+async def test_celex_automatic_resolution_metadata_only_does_not_invent_pdf(db):
+    from app.courts_v6 import resolve_official_court_celex, CourtDocument
+    def handler(request):
+        return httpx.Response(200,json={'results':{'bindings': []}},headers={'content-type':'application/sparql-results+json'})
+    result=await resolve_official_court_celex(db,'62023TJ0036',transport=httpx.MockTransport(handler))
+    assert result['status']=='metadata_only_no_official_pdf'
+    assert db.query(CourtDocument).count()==0
+    assert db.query(Source).count()==1
+
+@pytest.mark.asyncio
+async def test_celex_automatic_resolution_complete_official_candidate(db):
+    from app.courts_v6 import resolve_official_court_celex, CourtDocument
+    pdf=b'%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n'
+    def handler(request):
+        if request.url.path.endswith('/sparql'):
+            return httpx.Response(200, json={'results': {'bindings': [{'item':{'value':
+                'http://publications.europa.eu/resource/cellar/example123'},
+                'format':{'value':'application/pdf'}}]}},
+                headers={'content-type':'application/sparql-results+json'})
+        return httpx.Response(200,content=pdf,headers={'content-type':'application/pdf'})
+    result=await resolve_official_court_celex(db,'62023TJ0036',transport=httpx.MockTransport(handler))
+    assert result['status']=='pdf_captured_pending_identity_review'
+    assert db.query(CourtDocument).count()==1
+    assert db.get(Source,result['source_id']).payload==pdf
+    assert verify_audit(db)['ok']
