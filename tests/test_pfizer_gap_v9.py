@@ -34,7 +34,7 @@ def test_hosts_not_arbitrary():
     assert not vetted_url('http://www.justice.gov/file')
 
 def test_receipt_integrity_and_tamper(tmp_path):
-    target=TARGETS[2]
+    target=next(x for x in TARGETS if x.id=='doj_2016_wyeth')
     raw=b'<html><body>Wyeth Pfizer 784.6 2016 '+b'x'*1400+b'</body></html>'
     name='originals/'+target.id+'.html'
     receipt={'schema':'evidence-x-pfizer-closure/v0.9','captured_count':1,'sources':[dict(id=target.id,
