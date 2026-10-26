@@ -8,6 +8,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from io import BytesIO
+from pypdf import PdfReader
 from urllib.parse import urlparse
 import zipfile
 
@@ -51,9 +53,26 @@ def verify_bundle(path: Path):
             if urlparse(item.get("effective_url", "")).hostname not in ALLOWED_HOSTS:
                 errors.append(f"External final host in {spec.id}")
                 continue
-            if spec.media=="pdf" and not raw.startswith(b"%PDF-"):
-                errors.append(f"PDF signature mismatch {spec.id}")
-                continue
+            if spec.media=="pdf":
+                if not raw.startswith(b"%PDF-"):
+                    errors.append(f"PDF signature mismatch {spec.id}")
+                    continue
+                try:
+                    reader=PdfReader(BytesIO(raw), strict=False)
+                    if not reader.pages:
+                        raise ValueError("Empty PDF")
+                    pdf_text=" ".join((p.extract_text() or "") for p in list(reader.pages)[:2]).lower()
+                    wanted={
+                        "eu_commission_biontech_pfizer_apa": ("sante/2020/c3/043", "pfizer", "biontech"),
+                        "eu_court_t36_23_press": ("t-36/23", "pfizer"),
+                        "eu_ombudsman_2022_decision_pdf": ("1316/2021/mig",),
+                    }.get(spec.id, ())
+                    if not all(token in pdf_text for token in wanted):
+                        errors.append(f"PDF content identity markers absent {spec.id}")
+                        continue
+                except Exception as exc:
+                    errors.append(f"PDF text verification failed {spec.id}: {type(exc).__name__}")
+                    continue
             if spec.media=="html" and not all(m.lower().encode() in raw.lower() for m in spec.markers):
                 errors.append(f"Missing document markers {spec.id}")
                 continue
@@ -65,7 +84,7 @@ def verify_bundle(path: Path):
                 if spec.id.startswith("gleif_") and (obj.get("data") or {}).get("id")!=spec.url.rsplit("/",1)[-1]:
                     errors.append(f"GLEIF identity mismatch {spec.id}")
                     continue
-                if spec.id=="sec_pfizer_submissions" and str(obj.get("cik"))!="78003":
+                if spec.id=="sec_pfizer_submissions" and int(str(obj.get("cik", "0")))!=78003:
                     errors.append("SEC CIK mismatch")
                     continue
             captured+=1
