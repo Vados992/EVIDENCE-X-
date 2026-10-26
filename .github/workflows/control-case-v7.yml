@@ -40,17 +40,13 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Unit testing (synthetic data ONLY)
         run: python -m pytest -q tests/test_control_case_v7.py
-      - name: Create temporary encryption key
-        shell: bash
-        run: |
-          KEY=$(python -c 'from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())')
-          echo "EVIDENCE_X_EVIDENCE_KEY=$KEY" >> "$GITHUB_ENV"
       - name: Apply migrations to temporary PostgreSQL
         run: alembic upgrade head
       - name: Fetch real official source bytes and build research packet
         id: live
         continue-on-error: true
-        run: python -m tools.control_case_v7 --output validation/control-case-v7-live
+        run: |
+          EVIDENCE_X_EVIDENCE_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" python -m tools.control_case_v7 --output validation/control-case-v7-live
       - name: Verify local receipt and packet when present
         if: always()
         shell: bash
