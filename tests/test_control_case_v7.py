@@ -51,7 +51,10 @@ def make_transports(dup=False):
 
 
 @pytest.fixture
-def db():
+def db(monkeypatch):
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv('EVIDENCE_X_EVIDENCE_KEY',Fernet.generate_key().decode())
+    monkeypatch.setenv('EVIDENCE_X_REQUIRE_ENCRYPTION','1')
     engine=create_engine('sqlite+pysqlite:///:memory:',poolclass=StaticPool,
                         connect_args={'check_same_thread':False})
     Base.metadata.create_all(engine)
