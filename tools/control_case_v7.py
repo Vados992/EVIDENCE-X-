@@ -103,12 +103,11 @@ def gleif_registration(body: bytes, lei: str):
         name=entity['legalName']['name']
         country=entity['legalAddress']['country']
         reg=entity.get('registeredAt') or {}
-        regnum=entity.get('registeredAs') or entity.get('registrationAuthority',{}).get('otherRegistrationAuthorityID')
-        authority=entity.get('registrationAuthority',{})
-        national_id=authority.get('registrationAuthorityEntityID') or regnum
+        authority=entity.get('registrationAuthority') or {}
+        national_id=entity.get('registeredAs') or authority.get('registrationAuthorityEntityID')
         return {'name':name,'country':country,'lei':lei,
                 'national_registration_as_reported_by_gleif':national_id,
-                'registry_authority_as_reported_by_gleif':authority.get('registrationAuthorityID'),
+                'registry_authority_as_reported_by_gleif':reg.get('id') or authority.get('registrationAuthorityID'),
                 'gleif_entity_status':entity.get('status'),
                 'registration_status':(attrs.get('registration') or {}).get('status')}
     except (KeyError,ValueError,TypeError) as e:
