@@ -192,3 +192,20 @@ async def test_celex_automatic_resolution_complete_official_candidate(db):
     assert db.query(CourtDocument).count()==1
     assert db.get(Source,result['source_id']).payload==pdf
     assert verify_audit(db)['ok']
+
+def test_integrity_mismatch_never_reports_verified_financial_path(db):
+    s=official(db)
+    a,b=[Entity(name=n,kind='organisation') for n in ['Origin','Recipient']]
+    db.add_all([a,b]);db.flush()
+    payment=_payment(db,s,a,b,'250','payment-1')
+    assert trace_documented_payments(db,a.id,b.id)['status']=='documented_path_found'
+    s.payload=b'ALTERED EVIDENCE, NOT THE CUSTODIED ORIGINAL'
+    out=trace_documented_payments(db,a.id,b.id)
+    assert out['status']=='SOURCE_INTEGRITY_FAILURE'
+    assert out['paths'][0]['status']=='integrity_failure'
+
+
+def test_german_register_ids_must_include_local_court_scope():
+    with pytest.raises(ValueError,match='court'):
+        normalize_identifier('HRB','HRB12345','DE')
+    assert normalize_identifier('HRB','BerlinCharlottenburg/HRB12345','DE')[2]=='DE'
