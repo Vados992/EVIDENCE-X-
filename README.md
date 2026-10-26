@@ -76,3 +76,7 @@ python -m pytest -q
 ```
 
 Fixtures simulate official responses. **No claim of successful live provider connection, external authentication, final identity linkage, or bank payment tracing is made.** For an institutional deployment, complete permissioned bank/government partner adapters, DPIA/retention/privacy controls, national register expansion, human fact-checking, legal review, multi-user authentication, migrations, external audit anchoring, TLS, robust monitoring, secure storage and third-party penetration testing.
+
+## v0.6 Documentary Beneficiary and Payment Validation
+
+See [PROVENANCE_V0.6.md](PROVENANCE_V0.6.md). Adds source-located CORDIS participants, exactly scoped identifiers, reviewer-gated identity matching, independently attested payment continuity, guarded official-court PDF capture, and evidence-linked project JSON/PDF dossiers. Grants and awards are never relabeled as bank payments. Research validation does not determine legal liability.
