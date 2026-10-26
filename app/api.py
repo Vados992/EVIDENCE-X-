@@ -317,3 +317,8 @@ app.include_router(v3.router)
 from . import v5_api as v5
 v5.register()
 app.include_router(v5.router)
+
+# v0.6 official-source beneficiary and financial continuity review.
+from . import v6_api as v6
+v6.register()
+app.include_router(v6.router)
