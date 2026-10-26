@@ -58,6 +58,7 @@ SOURCES = (
     Spec("eu_auditors_19_2022", "ECA", "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/index.html", "html", ("EU COVID-19 vaccine procurement", "Pfizer"), "Independent European Court of Auditors report, not a criminal conviction."),
     Spec("eu_court_t36_23_press", "EU Court", "https://curia.europa.eu/site/upload/docs/application/pdf/2025-05/cp250060en.pdf", "pdf", (), "Court-issued press release summarizing judgment, NOT the judgment itself."),
     Spec("eu_ombudsman_2022_decision", "EU Ombudsman", "https://www.ombudsman.europa.eu/en/decision/en/158295", "html", ("1316/2021/MIG", "Commission"), "Institutional maladministration decision, not corruption judgment."),
+    Spec("eu_ombudsman_2022_decision_pdf", "EU Ombudsman", "https://www.ombudsman.europa.eu/export-pdf/en/158295", "pdf", (), "Original PDF of Ombudsman 2022 decision, NOT court judgment."),
     Spec("gleif_pfizer_inc", "GLEIF", "https://api.gleif.org/api/v1/lei-records/765LHXWGK1KXCLTFYQ30", "json", ("765LHXWGK1KXCLTFYQ30", "PFIZER"), "Exact legal-entity identity; not ultimate beneficial ownership."),
     Spec("gleif_pfizer_portugal", "GLEIF", "https://api.gleif.org/api/v1/lei-records/549300ELHX0L8QFQA488", "json", ("549300ELHX0L8QFQA488", "PFIZER"), "Exact Portugal legal-entity identity; parent relationships separately require proof."),
 )
@@ -126,8 +127,12 @@ def fetch(spec: Spec, session: requests.Session):
                     name = ((data.get("attributes") or {}).get("entity") or {}).get("legalName") or {}
                     if "PFIZER" not in name.get("name", "").upper():
                         raise ValueError("GLEIF legal-name identity mismatch")
-                if spec.id == "sec_pfizer_submissions" and str(obj.get("cik", "")) != "78003":
-                    raise ValueError("SEC issuer CIK mismatch")
+                if spec.id == "sec_pfizer_submissions":
+                    try:
+                        if int(str(obj.get("cik", ""))) != 78003:
+                            raise ValueError("SEC issuer CIK mismatch")
+                    except (TypeError, ValueError) as exc:
+                        raise ValueError("SEC issuer CIK mismatch") from exc
                 identity = "structured_id_validated"
             else:
                 if content_type not in {"text/html", "application/xhtml+xml", "text/plain"}:
