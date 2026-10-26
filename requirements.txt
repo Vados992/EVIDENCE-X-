@@ -14,3 +14,6 @@ defusedxml>=0.7,<1
 cryptography>=43,<48
 alembic>=1.13,<2
 psycopg[binary]>=3.2,<4
+
+# EU official contract and court PDF text identity verification
+pypdf>=5,<7
