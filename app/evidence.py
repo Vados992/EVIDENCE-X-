@@ -21,6 +21,7 @@ ALLOWED_DOCUMENT_HOSTS = {
     "ted.europa.eu", "api.ted.europa.eu", "www.gleif.org", "api.gleif.org",
     "europarl.europa.eu", "www.europarl.europa.eu", "data.europa.eu",
     "api.tech.ec.europa.eu", "recherche-entreprises.api.gouv.fr",
+    "www.sec.gov", "data.sec.gov", "www.justice.gov", "www.ombudsman.europa.eu",
     "api.company-information.service.gov.uk", "find-and-update.company-information.service.gov.uk",
     "www.boe.es", "registo.justica.gov.pt", "justica.gov.pt",
     "irn.justica.gov.pt", "www.handelsregister.de", "www.unternehmensregister.de",
