@@ -1,0 +1,814 @@
+{
+  "case_id": "EVX-PFE-2014-2026-001",
+  "title_ru": "PFIZER INC. | Досье корпоративных связей и финансовых рисков, 2014–26.10.2026",
+  "as_of": "2026-10-26",
+  "scope": "selective public-document forensic due diligence; not exhaustive forensic audit",
+  "issuer": {
+    "legal_name": "Pfizer Inc.",
+    "SEC_CIK": "0000078003",
+    "NYSE": "PFE",
+    "jurisdiction": "Delaware, USA"
+  },
+  "status": "DOCUMENTARY_DESK_REVIEW_NOT_TRANSACTION_LEVEL_AUDIT",
+  "disclaimer": "Links were examined by public web access only. Original files not acquired as immutable evidence items; no external SHA-256 source integrity attestations, signatures or authority-certified files. Machine manifest is source-linked research, NOT evidence-x source-ingestion receipt.",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "PFIZER 2015 annual review, 2014–2015 financials",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/sites/default/files/investors/financial_reports/annual_reports/2015/performance.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S02",
+      "title": "PFIZER 2017 annual review, 2016–2017 financials",
+      "publisher_type": "issuer",
+      "url": "https://pfe-pfizercom-prod.s3.amazonaws.com/investors/financial_reports/annual_reports/2017/our-business-our-purpose/performance/index.html",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S03",
+      "title": "PFIZER 2019 annual review, 2018–2019 financials",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/sites/default/files/investors/financial_reports/annual_reports/2019/our-performance/financial-performance/index.html",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S04",
+      "title": "PFIZER 2022 annual review, 2020–2022 financials",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/sites/default/files/investors/financial_reports/annual_reports/2022/performance/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S05",
+      "title": "PFIZER 2025 Form 10-K, 2023–2025, audited",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S06",
+      "title": "PFIZER 2026 Q2 Form 10-Q, period ended June 28, 2026",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000095/pfe-20260628.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S07",
+      "title": "PFIZER Q2 2026 release, August 4, 2026",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000094/pfe-6282026xex99.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S08",
+      "title": "DOJ: Wyeth/Pfizer $784.6m settlement, April 27, 2016",
+      "publisher_type": "DOJ",
+      "url": "https://www.justice.gov/archives/opa/pr/wyeth-and-pfizer-agree-pay-7846-million-resolve-lawsuit-alleging-wyeth-underpaid-drug-rebates",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S09",
+      "title": "DOJ: Pfizer $23.85m copay foundation settlement, May 24, 2018",
+      "publisher_type": "DOJ",
+      "url": "https://www.justice.gov/archives/opa/pr/drug-maker-pfizer-agrees-pay-2385-million-resolve-false-claims-act-liability-paying-kickbacks",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S10",
+      "title": "DOJ: Pfizer/Biohaven $59.746277m settlement, Jan 24, 2025",
+      "publisher_type": "DOJ",
+      "url": "https://www.justice.gov/opa/pr/pfizer-agrees-pay-nearly-60m-resolve-false-claims-allegations-relating-improper-physician",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S11",
+      "title": "UK CMA: phenytoin case and procedural status 2026",
+      "publisher_type": "regulator",
+      "url": "https://www.gov.uk/cma-cases/investigation-into-the-supply-of-pharmaceutical-products",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S12",
+      "title": "UK CMA Court of Appeal judgment coverage, June 19, 2026",
+      "publisher_type": "regulator",
+      "url": "https://www.gov.uk/government/news/tribunal-was-wrong-to-reject-cma-phenytoin-decision-says-court",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S13",
+      "title": "PFIZER 2014 Neurontin settlement, disclosed in SEC filing",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800315000026/R18.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S14",
+      "title": "ECA special report 19/2022 on EU COVID-19 procurement",
+      "publisher_type": "ECA",
+      "url": "https://op.europa.eu/webpub/eca/special-reports/covid19-vaccines-19-2022/en/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S15",
+      "title": "EU General Court judgment T-36/23, May 14, 2025",
+      "publisher_type": "EU court",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0036",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S16",
+      "title": "EU Ombudsman case 1316/2021/MIG, decision July 12, 2022",
+      "publisher_type": "EU Ombudsman",
+      "url": "https://www.ombudsman.europa.eu/en/case/en/59777",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S17",
+      "title": "EU General Court T-689/21, July 17, 2024",
+      "publisher_type": "EU court",
+      "url": "https://infocuria.curia.europa.eu/tabs/redirect/juris/documents.jsf?num=T-689%2F21",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S18",
+      "title": "European Commission EU Vaccines Strategy; contracts/amendments",
+      "publisher_type": "EC",
+      "url": "https://commission.europa.eu/strategy-and-policy/coronavirus-response/public-health/eu-vaccines-strategy_en",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S19",
+      "title": "Pfizer/BioNTech 2023 vaccine contract amendment",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/articles/pfizer_and_biontech_provide_update_covid_19_vaccine_supply_agreement_european_0",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S20",
+      "title": "Polish Ministry of Health, April 1, 2026 judgment announcement",
+      "publisher_type": "government",
+      "url": "https://www.gov.pl/web/zdrowie/komunikat-dotyczacy-nieprawomocnego-wyroku-w-sprawie-pfizer-export",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S21",
+      "title": "US HHS/Pfizer/BioNTech $1.95bn initial order July 2020",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-and-biontech-announce-agreement-us-government-600",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S22",
+      "title": "Pfizer completes acquisition of Hospira, announced $17bn EV",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-acquire-hospira",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S23",
+      "title": "Pfizer completes Medivation, announced $14bn EV, 2016",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-acquire-medivation",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S24",
+      "title": "Pfizer Array BioPharma announced $11.4bn EV, 2019",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer_to_acquire_array_biopharma",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S25",
+      "title": "Pfizer completes Biohaven acquisition, October 3, 2022",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-completes-acquisition-biohaven-pharmaceuticals",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S26",
+      "title": "Pfizer completes Seagen acquisition, Dec 14, 2023",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-completes-acquisition-seagen",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S27",
+      "title": "Pfizer completes Metsera acquisition, Nov 13, 2025",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-completes-acquisition-metsera",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S28",
+      "title": "Pfizer spin-off Upjohn and Mylan to create Viatris, 2020",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/news/press-release/press-release-detail/pfizer-completes-transaction-combine-its-upjohn-business",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S29",
+      "title": "Pfizer 2026 proxy / beneficial owners / governance",
+      "publisher_type": "issuer",
+      "url": "https://s206.q4cdn.com/795948973/files/doc_downloads/interactive/HTML1/tableofcontents.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S30",
+      "title": "Federal LDA: disclosure database and API",
+      "publisher_type": "US Senate",
+      "url": "https://www.senate.gov/legislative/Public_Disclosure/database_download.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S31",
+      "title": "German Bundestag lobbying register R001142, May 20 2026",
+      "publisher_type": "German Bundestag",
+      "url": "https://www.lobbyregister.bundestag.de/suche/R001142",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S32",
+      "title": "US 2026 Q3 Pfizer LD-2 quarterly lobbying filing index",
+      "publisher_type": "LDA derivative",
+      "url": "https://openamerica.io/lobbying/cb8d32e9-83d7-48be-b71a-d96e2736dd8d/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S33",
+      "title": "The White House/Pfizer US drug pricing agreement, Sep 30 2025",
+      "publisher_type": "White House",
+      "url": "https://www.whitehouse.gov/fact-sheets/2025/09/fact-sheet-president-donald-j-trump-announces-first-deal-to-bring-most-favored-nation-pricing-to-american-patients/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S34",
+      "title": "Correctiv investigation; Orgenesis not owned by Pfizer, 2022",
+      "publisher_type": "fact-check",
+      "url": "https://correctiv.org/faktencheck/2022/11/24/orgenesis-nein-heiko-von-der-leyen-arbeitet-nicht-bei-einem-unternehmen-das-pfizer-gehoert/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S35",
+      "title": "Orgenesis Inc. 2024 annual report filed in 2026",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1460602/000149315226012845/form10-k.htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S36",
+      "title": "SEC charges Pfizer with FCPA violations, 2012 (background)",
+      "publisher_type": "SEC",
+      "url": "https://www.sec.gov/newsroom/press-releases/2012-2012-152htm",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S37",
+      "title": "FDA June 25 2025 safety notice mRNA vaccines",
+      "publisher_type": "FDA",
+      "url": "https://www.fda.gov/safety/medical-product-safety-information/mrna-covid-19-vaccines-fda-safety-communication-fda-approves-required-updated-warning-labeling",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S38",
+      "title": "EMA Comirnaty authorization, 2026 variation and RMP",
+      "publisher_type": "EMA",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/comirnaty",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S39",
+      "title": "Pfizer 2025 annual review and product revenue mix",
+      "publisher_type": "issuer",
+      "url": "https://annualreview.pfizer.com/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S40",
+      "title": "Pfizer 2025 political action committee reporting",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/about/programs-policies/political-partnerships/political_action_committee_report",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S41",
+      "title": "Pfizer 2016 annual review, 2014–2016 buybacks/dividends",
+      "publisher_type": "issuer",
+      "url": "https://www.pfizer.com/sites/default/files/investors/financial_reports/annual_reports/2016/assets/pdfs/pfi2016ar-full-report.pdf",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S42",
+      "title": "Belgian court orders Poland/Romania to buy vaccine doses, Reuters Apr 1 2026",
+      "publisher_type": "Reuters",
+      "url": "https://www.reuters.com/business/healthcare-pharmaceuticals/belgian-court-orders-poland-romania-buy-22-billion-pfizer-covid-vaccines-2026-04-01/",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S43",
+      "title": "UK case 2026 appeal judgment, BAILII",
+      "publisher_type": "court",
+      "url": "https://www.bailii.org/ew/cases/EWCA/Civ/2026/765.html",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S44",
+      "title": "Pfizer/BioNTech text-message case official court summary",
+      "publisher_type": "court",
+      "url": "https://eno.ombudsman.europa.eu/home/news/archives-2025/maincontent/judgment-of-the-general-court-in.html",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S45",
+      "title": "DOJ 2012 Pfizer FCPA payment, outside report interval",
+      "publisher_type": "DOJ",
+      "url": "https://www.justice.gov/archives/opa/pr/pfizer-hcp-corp-agrees-pay-15-million-penalty-resolve-foreign-bribery-investigation",
+      "status": "web_verified_link_not_cryptographically_archived"
+    },
+    {
+      "id": "S46",
+      "title": "FDA Comirnaty approval history and restrictions 2026",
+      "publisher_type": "FDA",
+      "url": "https://www.fda.gov/vaccines-blood-biologics/comirnaty",
+      "status": "web_verified_link_not_cryptographically_archived"
+    }
+  ],
+  "yearly_revenue_usd_millions": [
+    {
+      "year": 2014,
+      "revenue_usd_millions": 49605,
+      "source_id": "S01"
+    },
+    {
+      "year": 2015,
+      "revenue_usd_millions": 48851,
+      "source_id": "S01"
+    },
+    {
+      "year": 2016,
+      "revenue_usd_millions": 52824,
+      "source_id": "S02"
+    },
+    {
+      "year": 2017,
+      "revenue_usd_millions": 52546,
+      "source_id": "S02"
+    },
+    {
+      "year": 2018,
+      "revenue_usd_millions": 53647,
+      "source_id": "S03"
+    },
+    {
+      "year": 2019,
+      "revenue_usd_millions": 51750,
+      "source_id": "S03"
+    },
+    {
+      "year": 2020,
+      "revenue_usd_millions": 41651,
+      "source_id": "S04"
+    },
+    {
+      "year": 2021,
+      "revenue_usd_millions": 81288,
+      "source_id": "S04"
+    },
+    {
+      "year": 2022,
+      "revenue_usd_millions": 100330,
+      "source_id": "S04"
+    },
+    {
+      "year": 2023,
+      "revenue_usd_millions": 59553,
+      "source_id": "S05"
+    },
+    {
+      "year": 2024,
+      "revenue_usd_millions": 63627,
+      "source_id": "S05"
+    },
+    {
+      "year": 2025,
+      "revenue_usd_millions": 62579,
+      "source_id": "S05"
+    }
+  ],
+  "findings": [
+    {
+      "id": "PF-001",
+      "period": "2014",
+      "theme": "Neurontin",
+      "finding_en": "Pfizer disclosed a $325m court-approved settlement in Nov 2014 of third-party payer Neurontin marketing litigation.",
+      "classification": "documented_settlement",
+      "sources": [
+        "S13"
+      ],
+      "limitation_en": "Settlement does not equal criminal conviction.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-002",
+      "period": "2015",
+      "theme": "M&A",
+      "finding_en": "Agreement to acquire Hospira with announced enterprise value approx $17bn; finalized 2015.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S22",
+        "S41"
+      ],
+      "limitation_en": "EV is announced deal valuation, not proof of final cash movement into seller accounts.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-003",
+      "period": "2016",
+      "theme": "DOJ",
+      "finding_en": "Wyeth/Pfizer resolved Medicaid rebate allegations for $784.6m; alleged Wyeth conduct took place before Pfizer acquired it in 2009.",
+      "classification": "documented_settlement",
+      "sources": [
+        "S08"
+      ],
+      "limitation_en": "Do not assign pre-acquisition conduct to later Pfizer management without evidence.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-004",
+      "period": "2016",
+      "theme": "M&A",
+      "finding_en": "Pfizer completed Medivation acquisition, approx $14bn announced EV.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S23"
+      ],
+      "limitation_en": "Deal ownership established.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-005",
+      "period": "2018",
+      "theme": "DOJ",
+      "finding_en": "Pfizer agreed $23.85m to resolve allegations of improper Medicare copayment assistance through charity.",
+      "classification": "documented_settlement",
+      "sources": [
+        "S09"
+      ],
+      "limitation_en": "Civil resolution of allegations; not a judicial criminal finding.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-006",
+      "period": "2019",
+      "theme": "M&A",
+      "finding_en": "Pfizer acquired Array BioPharma; approx $11.4bn announced EV.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S24"
+      ],
+      "limitation_en": "Deal valuation not a detailed flow-of-funds ledger.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-007",
+      "period": "2020",
+      "theme": "Corporate structure",
+      "finding_en": "Pfizer spun off Upjohn to combine with Mylan, forming Viatris.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S28"
+      ],
+      "limitation_en": "Causes breaks in longitudinal segment/revenue comparability.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-008",
+      "period": "2020",
+      "theme": "Government procurement",
+      "finding_en": "US initial order for 100m Pfizer/BioNTech doses, $1.95bn; contingent supply contract, not proof of subsequent payment milestones.",
+      "classification": "confirmed_contract",
+      "sources": [
+        "S21"
+      ],
+      "limitation_en": "Future ordered amount != bank-transfer certification.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-009",
+      "period": "2021",
+      "theme": "EU contract",
+      "finding_en": "Commission President personally held Pfizer/BioNTech preliminary talks; EU JNT not engaged at preliminary stage, ECA could not obtain records. Contract May 19, 2021, 900m doses plus 900m option.",
+      "classification": "official_audit_finding",
+      "sources": [
+        "S14"
+      ],
+      "limitation_en": "Not by itself corruption; €71bn ECA figure is total EU multi-manufacturer portfolio.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-010",
+      "period": "2022",
+      "theme": "Transparency",
+      "finding_en": "EU Ombudsman determined the Commission maladministered text-message access request.",
+      "classification": "institutional_finding",
+      "sources": [
+        "S16"
+      ],
+      "limitation_en": "Finding addresses Commission document handling, not Pfizer criminal liability.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-011",
+      "period": "2022",
+      "theme": "M&A / DOJ timing",
+      "finding_en": "Pfizer completed Biohaven acquisition Oct 2022 for approx $11.6bn.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S25"
+      ],
+      "limitation_en": "Relevant to 2025 settlement for pre-acquisition behavior.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-012",
+      "period": "2022",
+      "theme": "Sales",
+      "finding_en": "2022 Pfizer revenues $100.330bn; Comirnaty $37.806bn and Paxlovid $18.933bn.",
+      "classification": "financial_statement",
+      "sources": [
+        "S04"
+      ],
+      "limitation_en": "Revenue is not net income nor individual government contract payments.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-013",
+      "period": "2023",
+      "theme": "EU contracts",
+      "finding_en": "May 2023 Pfizer/BioNTech and Commission amended vaccine contract, reducing aggregate volume and rescheduling delivery through 2026.",
+      "classification": "confirmed_amendment",
+      "sources": [
+        "S18",
+        "S19"
+      ],
+      "limitation_en": "Financial renegotiation terms partly nonpublic.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-014",
+      "period": "2023",
+      "theme": "M&A",
+      "finding_en": "Pfizer completed $43bn announced EV acquisition of Seagen.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S26"
+      ],
+      "limitation_en": "Enterprise value distinct from purchase accounting.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-015",
+      "period": "2024",
+      "theme": "EU court",
+      "finding_en": "EU General Court faulted Commission refusal of wider vaccine-contract access, including certain indemnification clauses and declarations of negotiator conflicts.",
+      "classification": "judgment",
+      "sources": [
+        "S17"
+      ],
+      "limitation_en": "Court finding on access, not proof that declarations were false.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-016",
+      "period": "2025",
+      "theme": "EU court",
+      "finding_en": "In T-36/23 EU General Court annulled Commission refusal of access to Pfizer CEO-President messages for inadequate explanation for non-possession.",
+      "classification": "judgment",
+      "sources": [
+        "S15",
+        "S44"
+      ],
+      "limitation_en": "Court did not find Pfizer bribery or rule messages prove a corrupt bargain.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-017",
+      "period": "2025",
+      "theme": "DOJ",
+      "finding_en": "Pfizer on behalf of Biohaven agreed to $59,746,277 settlement for alleged speaker-program kickbacks before 2022 Pfizer acquisition.",
+      "classification": "documented_settlement",
+      "sources": [
+        "S10"
+      ],
+      "limitation_en": "Preserve acquisition-timing qualification.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-018",
+      "period": "2025",
+      "theme": "US executive",
+      "finding_en": "Pfizer negotiated drug-price policy arrangement with US government announced Sep 30, 2025.",
+      "classification": "confirmed_agreement",
+      "sources": [
+        "S33"
+      ],
+      "limitation_en": "Some terms confidential; announcement != evidence of improper favoritism.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-019",
+      "period": "2025",
+      "theme": "M&A",
+      "finding_en": "Pfizer completed Metsera acquisition Nov 13, 2025 for approx $7.0bn upfront EV with conditional future milestone consideration.",
+      "classification": "confirmed_transaction",
+      "sources": [
+        "S27"
+      ],
+      "limitation_en": "Potential total consideration differs from cash paid at close.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-020",
+      "period": "2026",
+      "theme": "Legal / Poland",
+      "finding_en": "Belgian first instance court ruled for Pfizer Export vs Poland re vaccine purchase obligations; Polish ministry described it as non-final and appealed/intended to appeal.",
+      "classification": "judicial_first_instance",
+      "sources": [
+        "S20"
+      ],
+      "limitation_en": "Not proof Pfizer received funds.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-021",
+      "period": "2026",
+      "theme": "Legal / Romania",
+      "finding_en": "Reuters reported court order covering Poland ~€1.3bn and Romania ~€600m; non-final position and appeal issues may arise.",
+      "classification": "media_report_of_judgment",
+      "sources": [
+        "S42"
+      ],
+      "limitation_en": "Check latest procedural dockets; judgment award is not settlement payment.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-022",
+      "period": "2026",
+      "theme": "UK competition",
+      "finding_en": "UK Court of Appeal June 19 found the CAT incorrectly set aside UK CMA phenytoin abuse decision and remade CAT judgment; next penalty steps still procedural.",
+      "classification": "appeal_judgment",
+      "sources": [
+        "S11",
+        "S12",
+        "S43"
+      ],
+      "limitation_en": "Do not present original £84.2m / £63m or £69m fines as final paid amounts.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-023",
+      "period": "2026",
+      "theme": "EU lobbying",
+      "finding_en": "German Bundestag register records Pfizer Pharma GmbH 2024/25 lobbying expenditure €900,001-910,000.",
+      "classification": "lobbying_disclosure",
+      "sources": [
+        "S31"
+      ],
+      "limitation_en": "Lobbying is disclosed lawful activity; not evidence of corruption.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-024",
+      "period": "2026",
+      "theme": "US lobbying",
+      "finding_en": "US LD-2 Q3 2026 Pfizer in-house report includes $3.6m expenses; additional firms may file separately.",
+      "classification": "lobbying_disclosure",
+      "sources": [
+        "S30",
+        "S32"
+      ],
+      "limitation_en": "Not a comprehensive 2014-2026 total, nor politician-level proof.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-025",
+      "period": "2026",
+      "theme": "Financial",
+      "finding_en": "H1 2026 revenue $29.484bn; second-quarter $15.034bn, guidance 2026 $60.5-62.5bn.",
+      "classification": "financial_statement",
+      "sources": [
+        "S06",
+        "S07"
+      ],
+      "limitation_en": "Guidance not achieved year-end actual.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-026",
+      "period": "2026",
+      "theme": "Ownership",
+      "finding_en": "2026 Pfizer proxy lists Vanguard 8.97%, BlackRock 7.70%, State Street 5.10% based on referenced filings.",
+      "classification": "shareholder_disclosure",
+      "sources": [
+        "S29"
+      ],
+      "limitation_en": "Institutional/nominee position is not identification of ultimate persons, or common direct corporate control.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-027",
+      "period": "2026",
+      "theme": "Vaccine safety",
+      "finding_en": "FDA updated myocarditis/pericarditis warnings in 2025; EMA maintains authorization and pharmacovigilance updates.",
+      "classification": "regulatory_record",
+      "sources": [
+        "S37",
+        "S38",
+        "S46"
+      ],
+      "limitation_en": "Safety warning not evidence all adverse reports causally attributable to vaccine.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-028",
+      "period": "2014-2026",
+      "theme": "Orgenesis line",
+      "finding_en": "No reliable documentary evidence reviewed that Pfizer owned/controlled Orgenesis or paid commissions to von der Leyen family; 2022 direct denials documented.",
+      "classification": "not_substantiated",
+      "sources": [
+        "S34",
+        "S35"
+      ],
+      "limitation_en": "Absence of evidence in reviewed public sources is not exhaustive proof of nonexistence.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-029",
+      "period": "2014-2026",
+      "theme": "Payment trace",
+      "finding_en": "Neither EU contract face value nor SEC consolidated revenue gives evidence of money reaching a named politician or relative.",
+      "classification": "not_substantiated",
+      "sources": [
+        "S05",
+        "S14",
+        "S15",
+        "S34"
+      ],
+      "limitation_en": "Bank-level tracing requires lawful access to signed contracts, supplier records and payment identifiers.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    },
+    {
+      "id": "PF-030",
+      "period": "2012",
+      "theme": "Pre-period FCPA",
+      "finding_en": "SEC/DOJ settled foreign bribery enforcement against Pfizer entities in 2012, with underlying conduct partly much earlier.",
+      "classification": "outside_period_background",
+      "sources": [
+        "S36",
+        "S45"
+      ],
+      "limitation_en": "Cannot present as new 2014-2026 misconduct.",
+      "review_status": "documentary_source_review_only",
+      "bank_payment_proof": false
+    }
+  ],
+  "open_questions": [
+    "Full consolidated national EU contract annexes, unit prices, downpayments, delivery acceptance and credit notes for 2020–2026 not acquired",
+    "No access to corresponding bank settlement IDs and verified ultimate beneficial ownership of all intermediary entities",
+    "No comprehensive 2014-2026 global litigation docket or governmental procurement extraction completed",
+    "Corporate ties to Orgenesis not verified as claimed; perform specific time-bounded corporate registry checks rather than assuming",
+    "Cross-jurisdiction legal review and independent human source authentication outstanding"
+  ],
+  "process_note": "Source statuses indicate the publicly retrieved webpage references were inspected, not that the PDF/legal acts were downloaded with original-byte hashes."
+}
