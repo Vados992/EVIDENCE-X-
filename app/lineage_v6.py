@@ -89,6 +89,8 @@ def normalize_identifier(namespace: str, value: str, country: str | None = None)
             raise ValueError('SIREN must be French and nine digits')
         if ns == 'NIPC' and (jurisdiction != 'PT' or not re.fullmatch(r'\d{9}', val)):
             raise ValueError('NIPC must be Portuguese and nine digits')
+        if ns in {'HRB', 'HRA'} and (jurisdiction != 'DE' or '/' not in val):
+            raise ValueError('German commercial register identifiers require registering court scope and number')
     return ns, val, jurisdiction
 
 
@@ -264,7 +266,8 @@ def trace_documented_payments(db: Session, start_id: str, end_id: str, *, max_st
             for next_record,link in outgoing.get(last.id,[]):
                 if next_record.id not in used:
                     queue.append((next_record,chain+[next_record],attestations+[link],used|{next_record.id}))
-    return {'status':'documented_path_found' if results else 'NO_DOCUMENTED_PAYMENT_CONTINUITY',
+    return {'status':('documented_path_found' if any(x['status']=='reviewed_documentary_payment_sequence' for x in results) else
+                      ('SOURCE_INTEGRITY_FAILURE' if results else 'NO_DOCUMENTED_PAYMENT_CONTINUITY')),
             'paths':results,'excluded_instruments':['grant_award','procurement_award','contract_value','budget_allocation','declared_interest'],
             'warning':'No path is not proof no transaction occurred; missing records must be disclosed.'}
 
@@ -285,7 +288,7 @@ def beneficiary_dossier(db: Session, project_ref: str):
              'match_state':r.match_state})
     evidence=[{'source_id':s.id,'sha256':s.sha256,'origin':s.source_url,'status':s.source_status} for sid in sorted(used_sources) if (s:=db.get(Source,sid))]
     return {'project_ref':project_ref,'participants':participants,'sources':evidence,
-            'integrity':'PASS' if all(p['source_integrity'] for p in participants) else 'FAIL',
+            'integrity':('NO_RECORDS' if not participants else ('PASS' if all(p['source_integrity'] for p in participants) else 'FAIL')),
             'status':'recorded_source_assertions_not_payments',
             'limitations':['Source integrity does not prove legal ownership or payment.',
                            'Identity requires explicit reviewer approval and exact registered identifiers.',

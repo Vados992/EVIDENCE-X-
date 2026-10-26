@@ -57,3 +57,5 @@ python -m tools.validate_v6_case --project-ref 101000001 --out validation/v6-cas
 ```
 
 The output includes original source hashes and exact locators; it is a research report, **not a notarized affidavit or legal finding**.
+
+v0.6 hardening: German HRB/HRA identifiers must include the registering court (district-wide number alone is not globally unique). A payment trace with altered source bytes is returned as `SOURCE_INTEGRITY_FAILURE` and must not be presented as a verified payment chain. Empty project research results report `NO_RECORDS`, not `PASS`.
