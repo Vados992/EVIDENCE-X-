@@ -1,0 +1,31 @@
+name: Preserve Pfizer primary-source gaps v0.9
+on:
+  push:
+    paths:
+      - 'tools/pfizer_gap_capture_v9.py'
+      - 'tests/test_pfizer_gap_v9.py'
+      - '.github/workflows/pfizer-gap-originals-v9.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests pytest
+      - run: python -m pytest -q tests/test_pfizer_gap_v9.py
+      - name: Capture actual official responses
+        run: python -m tools.pfizer_gap_capture_v9 --output validation/pfizer-gap-v09
+      - name: Upload originals and failure ledger
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pfizer-gap-v09-${{ github.run_id }}
+          path: validation/pfizer-gap-v09/
+          if-no-files-found: warn
+          retention-days: 90
