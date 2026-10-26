@@ -18,11 +18,12 @@ import re
 from urllib.parse import urlparse, urljoin
 import zipfile
 import requests
+from pypdf import PdfReader
 
 ALLOW = {
     'www.sec.gov','data.sec.gov','www.justice.gov','commission.europa.eu',
     'op.europa.eu','eur-lex.europa.eu','infocuria.curia.europa.eu',
-    'curia.europa.eu','www.eca.europa.eu',
+    'curia.europa.eu','www.eca.europa.eu', 'oig.hhs.gov', 'www.oig.hhs.gov','s206.q4cdn.com',
 }
 UA='EVIDENCE-X/0.9 (public-source research; contact via GitHub Vados992/EVIDENCE-X- Issues)'
 BOTS=('verify you are human','captcha','just a moment','checking your browser','verify that you are not a robot',
@@ -41,6 +42,10 @@ class Target:
 TARGETS=(
     Target('sec_2016_10k','https://www.sec.gov/Archives/edgar/data/78003/000007800317000014/pfe-12312016x10kshell.htm','html',('PFIZER INC','FORM 10-K','2016'),'issuer_report',12_000_000,2016),
     Target('sec_2025_10k','https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm','html',('PFIZER INC','FORM 10-K','2025'),'issuer_report',12_000_000,2025),
+    Target('pfizer_issuer_2025_full_10k_pdf','https://s206.q4cdn.com/795948973/files/doc_financials/2025/q4/2025-Form-10-K.pdf','pdf',('PFIZER INC','FORM 10-K','2025'),'issuer_hosted_full_sec_filing_not_sec_host',24_000_000),
+    Target('pfizer_issuer_2016_financial_pdf','https://s206.q4cdn.com/795948973/files/doc_downloads/event-announcement/2017/04/27/2016-financial-report.pdf','pdf',('PFIZER','2016 Financial Report'),'issuer_hosted_exhibit_13_not_complete_10k',15_000_000),
+    Target('hhs_2016_wyeth','https://oig.hhs.gov/fraud/enforcement/wyeth-and-pfizer-agree-to-pay-7846-million-to-resolve-lawsuit-alleging-that-wyeth-underpaid-drug-rebates-to-medicaid/','html',('Wyeth','Pfizer','784.6'),'hhs_official_secondary_record'),
+    Target('hhs_2018_pfizer','https://oig.hhs.gov/fraud/enforcement/drug-maker-pfizer-agrees-to-pay-2385-million-to-resolve-false-claims-act-liability-for-paying-kickbacks/','html',('Pfizer','23.85'),'hhs_official_secondary_record'),
     Target('doj_2016_wyeth','https://www.justice.gov/archives/opa/pr/wyeth-and-pfizer-agree-pay-7846-million-resolve-lawsuit-alleging-wyeth-underpaid-drug-rebates','html',('Wyeth','Pfizer','784.6','2016'),'civil_settlement_release'),
     Target('doj_2016_usao_ma','https://www.justice.gov/usao-ma/pr/wyeth-and-pfizer-agree-pay-7846-million-resolve-lawsuit-alleging-wyeth-underpaid-drug','html',('Wyeth','Pfizer','784.6','2016'),'civil_settlement_release'),
     Target('doj_2018_copay','https://www.justice.gov/archives/opa/pr/drug-maker-pfizer-agrees-pay-2385-million-resolve-false-claims-act-liability-paying-kickbacks','html',('Pfizer','23.85','2018'),'civil_settlement_release'),
@@ -105,7 +110,17 @@ def fetch(target:Target,session:requests.Session):
             elif target.kind=='pdf':
                 if not raw.startswith(b'%PDF-') or media not in ('application/pdf','application/octet-stream'):
                     raise ValueError('not_pdf')
-                # PDF content identity requires pypdf OCR-free extraction in separate independent verifier.
+                # OCR-free first-party PDF identity: do not promote generic PDF bytes to authentic filing.
+                try:
+                    pdf=PdfReader(io.BytesIO(raw),strict=False)
+                    if len(pdf.pages)<1:raise ValueError('pdf_has_no_pages')
+                    preview=' '.join((pdf.pages[i].extract_text() or '') for i in range(min(3,len(pdf.pages)))).lower()
+                    if any(token.lower() not in preview for token in target.markers):
+                        raise ValueError('pdf_document_identity_mismatch')
+                    if 'full_10k' in target.id and len(pdf.pages)<40:
+                        raise ValueError('pdf_filing_incomplete')
+                except ValueError:raise
+                except Exception as exc:raise ValueError('pdf_parse_failure:'+type(exc).__name__) from exc
             else:raise ValueError('unsupported_type')
             return raw,dict(effective_url=url,content_type=media,redirects=redirects,
                 http_date=response.headers.get('Date'),etag=response.headers.get('ETag'),
@@ -130,7 +145,15 @@ def validate_receipt_bundle(p):
             if hashlib.sha256(raw).hexdigest()!=item['sha256'] or len(raw)!=item['bytes']:
                 errors.append('hash_mismatch:'+name);continue
             if not vetted_url(item.get('effective_url','')):errors.append('untrusted_url:'+name);continue
-            if target.kind=='pdf' and not raw.startswith(b'%PDF-'):errors.append('invalid_pdf:'+name);continue
+            if target.kind=='pdf':
+                if not raw.startswith(b'%PDF-'):errors.append('invalid_pdf:'+name);continue
+                try:
+                    pdf=PdfReader(io.BytesIO(raw),strict=False)
+                    t=' '.join((pdf.pages[i].extract_text() or '') for i in range(min(3,len(pdf.pages)))).lower()
+                    if any(token.lower() not in t for token in target.markers):
+                        errors.append('wrong_pdf_identity:'+name);continue
+                except Exception:
+                    errors.append('unreadable_pdf:'+name);continue
             if target.kind=='html':
                 t=visible(raw)
                 if any(m.lower() not in t for m in target.markers):errors.append('identity_failed:'+name);continue
