@@ -1,0 +1,33 @@
+name: Capture Pfizer official primary documents (read-only)
+on:
+  push:
+    paths:
+      - 'tools/pfizer_primary_capture_v8.py'
+      - 'tools/verify_pfizer_v8.py'
+      - 'tests/test_pfizer_v8.py'
+      - '.github/workflows/pfizer-primary-originals-v8.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preserve-official-originals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests pytest pypdf
+      - run: python -m pytest -q tests/test_pfizer_v8.py
+      - name: Collect official bytes from whitelisted hosts
+        run: python -m tools.pfizer_primary_capture_v8 --output validation/pfizer-first-party-2026-10-26
+      - name: Independently verify hashes and source identity constraints
+        run: python -m tools.verify_pfizer_v8 validation/pfizer-first-party-2026-10-26/pfizer-first-party-originals.zip --output validation/pfizer-first-party-2026-10-26/independent-verification.json
+      - name: Archive originals, capture receipt, and independent verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: pfizer-primaries-2026-10-26-${{ github.run_id }}
+          path: validation/pfizer-first-party-2026-10-26/
+          retention-days: 90
+          if-no-files-found: error
