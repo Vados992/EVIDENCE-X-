@@ -337,3 +337,8 @@ def evidence_intelligence_console():
 from . import v13_api
 v13_api.register()
 app.include_router(v13_api.router)
+
+# v0.14: strict time-scoped contradictory-source leads; human review only.
+from . import v14_api as v14
+v14.register()
+app.include_router(v14.router)
