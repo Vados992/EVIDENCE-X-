@@ -51,7 +51,7 @@ def tasks_from_zip(path:Path, *, max_excerpts_per_pdf=3)->list[dict]:
                 # only generate usable reviewer excerpts; omitted pages remain unreviewed.
                 # The full selected-page text is retained in the restricted reviewer pack,
                 # not committed to repository. Every task contains an exact hash.
-                if len(text.strip())<150:continue
+                low_text = len(text.strip()) < 150
                 output.append({'task_id':hashlib.sha256(f'{sha}|{locator}'.encode()).hexdigest()[:18],
                    'source_archive':path.name,'original_filename':name,'original_sha256':sha,
                    'language_hint_not_verified':LANG.get(name,'en'),
@@ -61,7 +61,9 @@ def tasks_from_zip(path:Path, *, max_excerpts_per_pdf=3)->list[dict]:
                      'entities':[],'financial_statements':[],
                      'contradictions':[],'reasoned_abstentions':[],
                      'uncertain_spans':[]},
-                   'status':'AWAITING_HUMAN_ANNOTATION'})
+                   'status':'IMAGE_LAYOUT_REVIEW_REQUIRED_NOT_TEXT_GOLD' if low_text
+                         else 'AWAITING_HUMAN_ANNOTATION',
+                   'low_text_requires_visual_fidelity_review':low_text})
     return output
 
 
