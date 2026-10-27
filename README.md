@@ -86,3 +86,7 @@ Fixtures simulate official responses. **No claim of successful live provider con
 ## v0.6 Documentary Beneficiary and Payment Validation
 
 See [PROVENANCE_V0.6.md](PROVENANCE_V0.6.md). Adds source-located CORDIS participants, exactly scoped identifiers, reviewer-gated identity matching, independently attested payment continuity, guarded official-court PDF capture, and evidence-linked project JSON/PDF dossiers. Grants and awards are never relabeled as bank payments. Research validation does not determine legal liability.
+
+## v0.13 — multilingual evidence intelligence
+
+See [EVIDENCE_INTELLIGENCE_V013.md](EVIDENCE_INTELLIGENCE_V013.md). Source-anchored EN/ES/PT/DE/FR/RU/UK proposals, human review, semantic-disagreement leads, an optional *disabled-by-default loopback model*, synthetic regression metrics and real-original parsing smoke. Do not treat candidate statements as established facts. Independent real-world accuracy evaluation is not yet completed.

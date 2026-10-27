@@ -1,0 +1,720 @@
+{
+  "dataset_id": "synthetic_multilingual_invoice_holdout_v13",
+  "dataset_class": "SYNTHETIC_FROZEN_NOT_EXTERNALLY_VALIDATED",
+  "n_documents": 31,
+  "n_gold_extractions": 25,
+  "extraction": {
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "by_language": {
+    "de": {
+      "cases": 5,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "en": {
+      "cases": 8,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "es": {
+      "cases": 4,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "fr": {
+      "cases": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pt": {
+      "cases": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ru": {
+      "cases": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "uk": {
+      "cases": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "disagreement_pair_eval": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "true_negative": 4,
+    "n_pairs": 5,
+    "limitation": "Assumed shared time/scope in artificial fixture pairs only"
+  },
+  "cases": {
+    "en-paid": {
+      "language": "en",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "en-unpaid": {
+      "language": "en",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "es-paid": {
+      "language": "es",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "es-unpaid": {
+      "language": "es",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "pt-paid": {
+      "language": "pt",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "pt-unpaid": {
+      "language": "pt",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "de-paid": {
+      "language": "de",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "de-unpaid": {
+      "language": "de",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "fr-paid": {
+      "language": "fr",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "fr-unpaid": {
+      "language": "fr",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "ru-paid": {
+      "language": "ru",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "ru-unpaid": {
+      "language": "ru",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "uk-paid": {
+      "language": "uk",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "paid"
+          }
+        }
+      ]
+    },
+    "uk-unpaid": {
+      "language": "uk",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "payment_status",
+          "value": {
+            "value": "unpaid"
+          }
+        }
+      ]
+    },
+    "en-contract": {
+      "language": "en",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "pt-contract": {
+      "language": "pt",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "es-contract": {
+      "language": "es",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "de-contract": {
+      "language": "de",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "fr-contract": {
+      "language": "fr",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "ru-contract": {
+      "language": "ru",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "250000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "en-grant": {
+      "language": "en",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "grant_allocation",
+          "value": {
+            "value": "125000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "pt-grant": {
+      "language": "pt",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "grant_allocation",
+          "value": {
+            "value": "125000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "fr-grant": {
+      "language": "fr",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "grant_allocation",
+          "value": {
+            "value": "125000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "en-negative-control": {
+      "language": "en",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    },
+    "de-negative-control": {
+      "language": "de",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    },
+    "en-value-vs-payment": {
+      "language": "en",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "contract_amount",
+          "value": {
+            "value": "450000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "es-no-transfer": {
+      "language": "es",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    },
+    "en-ambiguous": {
+      "language": "en",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    },
+    "en-plain": {
+      "language": "en",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    },
+    "pt-budget-vs-paid": {
+      "language": "pt",
+      "expected": 1,
+      "observed": 1,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "outputs": [
+        {
+          "predicate": "grant_allocation",
+          "value": {
+            "value": "90000.00",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "de-other": {
+      "language": "de",
+      "expected": 0,
+      "observed": 0,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "outputs": []
+    }
+  },
+  "limitations": [
+    "Synthetic holdout does NOT measure independent performance on real investigations",
+    "Unstructured PDFs, tables, scans, multilingual legal terminology, and contextual amendments need expert labels",
+    "SHA-256 and verbatim quotes check data provenance, NOT external truth or legal admissibility",
+    "No baseline comparison to an independently evaluated multilingual model"
+  ],
+  "dataset_sha256": "82669306aa1b18e2343dc0a666373cb5604dda48d8cdf5ccac1e9865e8713099",
+  "evaluated_at_utc": "2026-10-27T04:56:43.971387+00:00"
+}

@@ -1,0 +1,201 @@
+{
+  "source_archive_sha256": "55f8efc1a40564329f37b0cc1f7491fd69bf010cb3c234fb6ae21bddae49fe12",
+  "run_type": "REAL_ORIGINAL_BYTES_UNLABELLED_PARSING_SMOKE_ONLY",
+  "source_documents": 14,
+  "parsed": 14,
+  "results": [
+    {
+      "filename": "originals/doj_biohaven_2025.html",
+      "sha256": "8f20115f5cfe1166fc9ce6b1a86f8a081de9f0613d7f08bac9e251b2bb72672e",
+      "bytes": 94823,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 47435,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/ec_contract_payment_rules.html",
+      "sha256": "8345e3a64420f96f4ce1af16b9b0363a6d55b4accd3716eb68bbc565c2a12a13",
+      "bytes": 240255,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 63635,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/eu_auditors_19_2022.html",
+      "sha256": "87ed5e4d442a96641caab04540e1937484122499c5a44de1ab3f09f5f049c650",
+      "bytes": 134430,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 85089,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/eu_commission_biontech_pfizer_apa.pdf",
+      "sha256": "d3bc651b6a446b9f3853d68a6f8a7ff0168d4a7db6efc133cfe5afef9af84707",
+      "bytes": 5595607,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 43873,
+      "pdf_pages": 104,
+      "pages_processed": 104,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/eu_court_t36_23_press.pdf",
+      "sha256": "3c97c328b3e4d1b67a326cfcfc88d52a053550b1381d693feb7c7aba02066e8c",
+      "bytes": 129939,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 4753,
+      "pdf_pages": 2,
+      "pages_processed": 2,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/eu_ombudsman_2022_decision_pdf.pdf",
+      "sha256": "343732a304a641b227c86abbd40361754d6bb1ea4301f17e152e26fd913b8be6",
+      "bytes": 88141,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 10182,
+      "pdf_pages": 3,
+      "pages_processed": 3,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/eu_pfizer_2021_purchase.html",
+      "sha256": "1803b9e8216ab3fe3f92209845de3cc177701f5b416ab1383f3c6627a9980c5f",
+      "bytes": 242130,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 34814,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/gleif_pfizer_inc.json",
+      "sha256": "b11808d7198a60b97cc4bbd3ba60b88b6aa92cf96ea40ee218a1467ae2cc4c0c",
+      "bytes": 3057,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 3057,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/gleif_pfizer_portugal.json",
+      "sha256": "090b0e01f06d38a3821155b374dfaa9fcc29742bf607625f3847554b6ed2cdb7",
+      "bytes": 2626,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 2626,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/hhs_2016_wyeth.html",
+      "sha256": "ae3ab4f59db97f788ee10caeb395a346c000d51dcfcbabd58ef335c6654af87b",
+      "bytes": 40703,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 19945,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/hhs_2018_pfizer.html",
+      "sha256": "fb449f79d629272c9104b646252c9c94a6224104aac0570b8beb85b2b5df12e2",
+      "bytes": 40973,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 20089,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/pfizer_issuer_2016_financial_pdf.pdf",
+      "sha256": "65ba04b81a8a55451ef50d5b103c86cc993cb4699414e477cafb83eb29bc663a",
+      "bytes": 1231282,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 724770,
+      "pdf_pages": 142,
+      "pages_processed": 142,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 4,
+      "candidate_categories": [
+        "payment_status"
+      ],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/pfizer_issuer_2025_full_10k_pdf.pdf",
+      "sha256": "b2ebbe456d81e3b241792d6d066f5f4068b39f4c7710bc78cd427e8a6114c10f",
+      "bytes": 2370335,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 802087,
+      "pdf_pages": 164,
+      "pages_processed": 164,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 3,
+      "candidate_categories": [
+        "payment_status"
+      ],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    },
+    {
+      "filename": "originals/sec_pfizer_submissions.json",
+      "sha256": "b86f03612e15002c22943e725561a3a997f34597b1a50fa47cc20aa873e2d945",
+      "bytes": 145604,
+      "status": "parsed_original_bytes_unreviewed",
+      "text_chars": 145604,
+      "pdf_pages": null,
+      "pages_processed": 1,
+      "coverage_complete": true,
+      "unreviewed_candidate_count": 0,
+      "candidate_categories": [],
+      "warning": "NOT an assessment that generated text correctly represents the original legal/financial context"
+    }
+  ],
+  "limitations": [
+    "No source was verified for factual accuracy or court admissibility",
+    "No human labels are supplied; extraction precision/recall cannot be measured for these documents",
+    "PDFs without embedded text and documents above safety limits are not processed",
+    "Unreviewed semantic candidates must never be published as findings"
+  ],
+  "generated_at_utc": "2026-10-27T05:01:48.933505+00:00"
+}

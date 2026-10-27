@@ -332,3 +332,8 @@ app.include_router(v12.router)
 def evidence_intelligence_console():
     from pathlib import Path
     return Path(__file__).with_name('eie_console.html').read_text(encoding='utf-8')
+
+# v0.13: source-anchored multilingual candidates, under the existing RBAC firewall.
+from . import v13_api
+v13_api.register()
+app.include_router(v13_api.router)

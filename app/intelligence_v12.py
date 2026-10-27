@@ -179,11 +179,24 @@ def _source_text(source: Source) -> str | None:
 def verified_quote(source: Source, quote: str | None) -> bool:
     if not quote or not 12 <= len(quote.strip()) <= 1000:
         return False
-    txt = _source_text(source)
-    if txt is None: return False
     normalize = lambda s: re.sub(r'\s+',' ',html.unescape(s)).casefold().strip()
-    return normalize(quote) in normalize(txt)
-
+    expected=normalize(quote)
+    txt = _source_text(source)
+    if txt is not None:
+        return expected in normalize(txt)
+    # Long original PDFs require page-by-page verification; no silent truncation.
+    if (source.media_type.split(';')[0].lower().strip()=='application/pdf'
+            and source.payload.startswith(b'%PDF-') and len(source.payload)<=12_000_000):
+        try:
+            from pypdf import PdfReader
+            reader=PdfReader(io.BytesIO(source.payload),strict=False)
+            if len(reader.pages)>500:return False
+            for page in reader.pages:
+                if expected in normalize(page.extract_text() or ''):
+                    return True
+        except Exception:
+            return False
+    return False
 
 def _value(predicate: str, value: dict) -> dict:
     if not isinstance(value, dict) or not isinstance(value.get('value'), (str,int,float)):
