@@ -99,11 +99,14 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
 
     if extractor is None:
         from .semantic_v13 import extract_source as extractor
-    if comparator is None:
-        from .eie_quality_v14 import strict_disagreements as comparator
+    # The default comparator only considers sources selected by this cycle.
+    # Reusing all persisted candidates for the same case could introduce
+    # evidence from an unrelated or subsequently excluded source.
+    default_comparator = comparator is None
 
     snapshot=[]
     counters={'processed_sources':0,'blocked_sources':0,'candidate_count':0,'partial_coverage':0}
+    accepted_source_ids=[]
     for source_id in source_ids:
         item=db.get(Source,source_id)
         if item is None:
@@ -124,9 +127,16 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
                     result=extractor(db,source_id=source_id,subject_id=subject_id,
                                      scope_key=scope_key,max_pages=max_pages)
                 status.update({'state':'EXTRACTED_UNREVIEWED','candidate_count':result['count'],
+                               'candidate_previews':[
+                                   {'id':c.get('id'),'predicate':c.get('predicate'),
+                                    'value':c.get('value'),'quote':c.get('quote'),
+                                    'source_locator':c.get('source_locator'),
+                                    'state':c.get('state','UNREVIEWED')}
+                                   for c in result.get('candidates',[])[:LIMIT_FINDINGS]],
                                'whole_document_checked':result.get('whole_document_checked',False),
                                'coverage_warning':result.get('coverage_warning'),
                                'candidate_ids':[x['id'] for x in result.get('candidates',[])][:60]})
+                accepted_source_ids.append(source_id)
                 counters['processed_sources']+=1
                 counters['candidate_count']+=result['count']
                 if not result.get('whole_document_checked',False):counters['partial_coverage']+=1
@@ -139,7 +149,21 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
 
     hypothesis=_hypothesis(db,subject_id,scope_key,hypothesis_kind,question.strip(),target_id)
     evidence= hypothesis_report(db,hypothesis.id)
-    conflicts=comparator(db,subject_id,scope_key,limit=LIMIT_FINDINGS)
+    if default_comparator:
+        from .semantic_v13 import SemanticCandidate
+        from .eie_quality_v14 import compare_candidates, _source_ok
+        rows=[]
+        if accepted_source_ids:
+            rows=list(db.scalars(select(SemanticCandidate).where(
+                SemanticCandidate.subject_id==subject_id,
+                SemanticCandidate.scope_key==scope_key,
+                SemanticCandidate.source_id.in_(accepted_source_ids),
+                SemanticCandidate.scope_anchored.is_(True)).limit(300)))
+        verified_text_cache={}
+        conflicts=compare_candidates(rows,source_ok=lambda row: _source_ok(db,row,verified_text_cache),
+                                     limit=LIMIT_FINDINGS)
+    else:
+        conflicts=comparator(db,subject_id,scope_key,limit=LIMIT_FINDINGS)
     actions=[]
     for row in evidence['requirements']:
         if not row['fulfilled']:
@@ -156,6 +180,7 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
         'kind':'EVIDENCE_X_HUMAN_GATED_RESEARCH_CYCLE','version':VERSION,
         'subject_id':subject_id,'target_id':target_id,'scope_key':scope_key,
         'source_inventory':snapshot,'counts':counters,
+        'comparison_scope':'selected_integrity_checked_source_ids_only',
         'hypothesis':{'id':hypothesis.id,'kind':hypothesis.kind,'question':hypothesis.question,
                       'state':hypothesis.state,'requirements':evidence['requirements'],
                       'coverage':evidence['coverage']},

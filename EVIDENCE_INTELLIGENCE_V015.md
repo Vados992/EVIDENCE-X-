@@ -6,8 +6,8 @@
 
 1. Validate an existing subject ID, exact contract/invoice/grant reference, legal research question and up to 20 source IDs. Do not search for people's private bank records or silently merge related names.
 2. Check each source against SHA-256 and reject `reference_only`, `user_supplied_unverified`, `synthetic_test_fixture` and other unverified origin statuses. Parser failures and non-searchable image PDFs become `UNSUPPORTED_OR_UNREADABLE` rather than 'no evidence'. Retain truncated-page warnings.
-3. Extract *candidates* only from archived bytes, with exact quotations, source IDs and locator paths. No automatic acceptance.
-4. Compare date- and reference-scoped candidates via v0.14. Unmatched dates, currencies, jurisdictions or accounting basis go to a human review queue, not a misconduct finding.
+3. Extract *candidates* only from archived bytes, with exact quotations, source IDs and locator paths. The cycle receipt includes bounded original-quote previews for forensic review. No automatic acceptance.
+4. Compare date- and reference-scoped candidates from **only the source IDs selected and integrity-checked in this cycle** via v0.14. Unmatched dates, currencies, jurisdictions or accounting basis go to a human review queue, not a misconduct finding.
 5. Create or reuse an **unverified** research hypothesis; produce a list of source classes needed for it, including payment voucher requirements. Unreviewed documents never satisfy requirements in the report.
 6. Save the cycle's JSON snapshot and SHA-256 into a migrated table, append an existing hash-linked audit entry. View prior receipts at `GET /v15/research/cycles/{receipt_id}`. These hashes detect local inconsistency, **not administrator tampering if both bytes and checksums can be rewritten**. Trustworthy external signatures/timestamps are still needed.
 
