@@ -129,7 +129,9 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
                 status.update({'state':'EXTRACTED_UNREVIEWED','candidate_count':result['count'],
                                'candidate_previews':[
                                    {'id':c.get('id'),'predicate':c.get('predicate'),
-                                    'value':c.get('value'),'quote':c.get('quote'),
+                                    'value':c.get('value'),
+                                    'quote_sha256':hashlib.sha256(c['quote'].encode('utf-8')).hexdigest()
+                                       if isinstance(c.get('quote'),str) else None,
                                     'source_locator':c.get('source_locator'),
                                     'state':c.get('state','UNREVIEWED')}
                                    for c in result.get('candidates',[])[:LIMIT_FINDINGS]],
