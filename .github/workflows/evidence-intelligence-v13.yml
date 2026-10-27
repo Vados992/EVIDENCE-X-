@@ -1,0 +1,43 @@
+name: EVIDENCE-X multilingual evidence intelligence v0.13
+on:
+  push:
+    paths:
+      - 'app/semantic_v13.py'
+      - 'app/v13_api.py'
+      - 'app/intelligence_v12.py'
+      - 'app/api.py'
+      - 'migrations/versions/e13a6c291ac0_multilingual_candidates_v013.py'
+      - 'benchmarks/semantic_holdout_v13.json'
+      - 'tests/test_semantic_v13.py'
+      - 'tools/evaluate_semantic_v13.py'
+      - '.github/workflows/evidence-intelligence-v13.yml'
+  pull_request:
+  workflow_dispatch:
+jobs:
+  semantic-synthetic-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m compileall -q app tools
+      - run: python -m pytest -q tests/test_semantic_v13.py
+      - run: python -m tools.evaluate_semantic_v13 --output validation/semantic-holdout-v13.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-synthetic-evaluation-only
+          path: validation/semantic-holdout-v13.json
+          if-no-files-found: warn
+  migration-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: DATABASE_URL=sqlite:///./ci_v13_fresh.db alembic upgrade head
+      - run: DATABASE_URL=sqlite:///./ci_v13_fresh.db alembic current
