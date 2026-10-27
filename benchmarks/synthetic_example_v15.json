@@ -1,0 +1,122 @@
+{
+  "dataset_id": "example_synthetic_four_cases_v15",
+  "dataset_class": "synthetic_demo",
+  "documents": [
+    {
+      "id": "synth-en-paid",
+      "language": "en",
+      "scope_key": "INV-100",
+      "text": "The invoice INV-100 was paid in full on 20 January 2025.",
+      "text_sha256": "4dabccbe2891f8a4802a2b3d8543e91ae78a72ab32f593d0f929e5dde10c2e7d",
+      "annotations": [
+        {
+          "reviewer_id": "synthetic_A",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "paid"
+              },
+              "quote": "The invoice INV-100 was paid in full on 20 January 2025."
+            }
+          ]
+        },
+        {
+          "reviewer_id": "synthetic_B",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "paid"
+              },
+              "quote": "The invoice INV-100 was paid in full on 20 January 2025."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-en-unpaid",
+      "language": "en",
+      "scope_key": "INV-101",
+      "text": "The invoice INV-101 was not paid as of 20 January 2025.",
+      "text_sha256": "96ed90cda77352427ce74b080f77b1737f069f77245a853dca4d261db3d37525",
+      "annotations": [
+        {
+          "reviewer_id": "synthetic_A",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "unpaid"
+              },
+              "quote": "The invoice INV-101 was not paid as of 20 January 2025."
+            }
+          ]
+        },
+        {
+          "reviewer_id": "synthetic_B",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "unpaid"
+              },
+              "quote": "The invoice INV-101 was not paid as of 20 January 2025."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-es-paid",
+      "language": "es",
+      "scope_key": "INV-102",
+      "text": "La factura INV-102 fue pagada el 20 de enero de 2025.",
+      "text_sha256": "f9e625aeedebdeb2b05d6ff0242d2dce78d0e5efe45a5c41fea163a30f6ac3d6",
+      "annotations": [
+        {
+          "reviewer_id": "synthetic_A",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "paid"
+              },
+              "quote": "La factura INV-102 fue pagada el 20 de enero de 2025."
+            }
+          ]
+        },
+        {
+          "reviewer_id": "synthetic_B",
+          "items": [
+            {
+              "predicate": "payment_status",
+              "value": {
+                "value": "paid"
+              },
+              "quote": "La factura INV-102 fue pagada el 20 de enero de 2025."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-no-findings",
+      "language": "en",
+      "scope_key": "INV-103",
+      "text": "The contract INV-103 lists a planned delivery, with no payment information.",
+      "text_sha256": "3d403098c7008d416eef065d4f7fdd7de54d932c89235b4d192eec1211ab3463",
+      "annotations": [
+        {
+          "reviewer_id": "synthetic_A",
+          "items": []
+        },
+        {
+          "reviewer_id": "synthetic_B",
+          "items": []
+        }
+      ]
+    }
+  ]
+}
