@@ -1,3 +1,9 @@
+# EVIDENCE-X v0.12 — Evidence Intelligence Engine
+
+New source-grounded hypotheses, dated and scope-matched potential contradiction leads, cross-jurisdiction exact identifier proposals, documentary cash-gap analysis, independent reviewer decisions and PDF evidence plans. Local UI: `/eie`. See [EVIDENCE_INTELLIGENCE_V012.md](EVIDENCE_INTELLIGENCE_V012.md). **Not a guilt classifier, autonomous LLM investigation, or a legally certified platform.** Production source data and private keys must not be placed in this public repository.
+
+---
+
 # EVIDENCE-X v0.4 — operational validation extension
 
 **v0.4 adds actual PostgreSQL-backed CI integration tests, official upstream compatibility probes, and a live primary-document case runner.** Verified run results: [25 October 2026 CI operational receipt](validation/RESULTS_2026-10-25.md) (real PostgreSQL PASS; live sources and document coverage PARTIAL). See [operator protocol](validation/OPERATIONS_V0.4.md). The local isolated builder cannot reach official APIs or start PostgreSQL; public documents and payment chains have **not** been fully operationally validated.

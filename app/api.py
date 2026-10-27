@@ -292,7 +292,7 @@ from starlette.responses import JSONResponse as StarletteJSONResponse
 @app.middleware("http")
 async def role_firewall(request: Request, call_next):
     path = request.url.path
-    if path in ("/", "/health", "/docs", "/openapi.json", "/redoc"):
+    if path in ("/", "/eie", "/health", "/docs", "/openapi.json", "/redoc"):
         return await call_next(request)
     principal = identify(request.headers.get("x-evidence-key"))
     if not principal:
@@ -322,3 +322,13 @@ app.include_router(v5.router)
 from . import v6_api as v6
 v6.register()
 app.include_router(v6.router)
+
+# v0.12 structured evidence hypotheses; reviewer-gated, no automated verdicts.
+from . import v12_api as v12
+v12.register()
+app.include_router(v12.router)
+
+@app.get('/eie', response_class=HTMLResponse)
+def evidence_intelligence_console():
+    from pathlib import Path
+    return Path(__file__).with_name('eie_console.html').read_text(encoding='utf-8')
