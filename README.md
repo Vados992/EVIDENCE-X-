@@ -1,3 +1,7 @@
+## Evidence Intelligence v0.15 — bounded end-to-end research cycle
+
+[Technical scope and limitations](EVIDENCE_INTELLIGENCE_V015.md). Authenticated POST `/v15/research/cycles` and local UI `/eie-cycle` orchestrate preserved-source integrity checks, multilingual source-candidate extraction, date-scoped potential disagreements, unverified hypotheses and missing-document requests. An archived research-cycle receipt is SHA-256 verifiable. Human approval remains mandatory: no automatic proof of corruption, ownership, payments or guilt. The only included quality dataset is synthetic; real independent accuracy is **not** established.
+
 # EVIDENCE-X v0.12 — Evidence Intelligence Engine
 
 New source-grounded hypotheses, dated and scope-matched potential contradiction leads, cross-jurisdiction exact identifier proposals, documentary cash-gap analysis, independent reviewer decisions and PDF evidence plans. Local UI: `/eie`. See [EVIDENCE_INTELLIGENCE_V012.md](EVIDENCE_INTELLIGENCE_V012.md). **Not a guilt classifier, autonomous LLM investigation, or a legally certified platform.** Production source data and private keys must not be placed in this public repository.

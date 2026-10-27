@@ -342,3 +342,13 @@ app.include_router(v13_api.router)
 from . import v14_api as v14
 v14.register()
 app.include_router(v14.router)
+
+# v0.15 bounded, provenance-preserving human-reviewed research cycles.
+from . import v15_api as v15
+v15.register()
+app.include_router(v15.router)
+
+@app.get('/eie-cycle', response_class=HTMLResponse)
+def evidence_cycle_console():
+    from pathlib import Path
+    return Path(__file__).with_name('eie_cycle_console_v15.html').read_text(encoding='utf-8')
