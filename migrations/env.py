@@ -4,7 +4,7 @@ import os
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 from app.db import Base
-from app import national_v3, reconcile_v3, lineage_v6, courts_v6  # noqa: F401: model registration
+from app import national_v3, reconcile_v3, lineage_v6, courts_v6, intelligence_v12  # noqa: F401: model registration
 
 config=context.config
 if config.config_file_name:
