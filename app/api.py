@@ -25,7 +25,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.4.0", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.3.0", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
@@ -87,33 +87,7 @@ class CsvIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.4.0", "external_data_verified": False}
-
-
-@app.get("/health/ready")
-def readiness():
-    """Database readiness is distinct from liveness and external-provider coverage."""
-    from sqlalchemy import text
-    from sqlalchemy import inspect
-    from .db import engine
-    from .security_v3 import fernet
-    try:
-        with engine.connect() as conn:
-            conn.execute(text('SELECT 1'))
-            migrated = ('alembic_version' in inspect(conn).get_table_names())
-        if engine.dialect.name == 'postgresql' and not migrated:
-            return JSONResponse(status_code=503, content={'state':'not_ready','database':'postgresql',
-                'schema_migrated':False,'encryption_configured':bool(fernet())})
-        return {'state': ('ready_for_controlled_testing_not_public_production'
-                          if engine.dialect.name=='postgresql' else 'development_only_not_postgresql'),
-                'database':engine.dialect.name,'schema_migrated':migrated,
-                'encryption_configured':bool(fernet()),
-                'external_sources_validated':False,
-                'legal_certification':False}
-    except Exception as exc:
-        return JSONResponse(status_code=503, content={'state':'not_ready',
-                'error_type':type(exc).__name__,
-                'warning':'No database credentials or raw error messages exposed'})
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.3.0", "external_data_verified": False}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -292,7 +266,7 @@ from starlette.responses import JSONResponse as StarletteJSONResponse
 @app.middleware("http")
 async def role_firewall(request: Request, call_next):
     path = request.url.path
-    if path in ("/", "/eie", "/health", "/docs", "/openapi.json", "/redoc"):
+    if path in ("/", "/health", "/docs", "/openapi.json", "/redoc"):
         return await call_next(request)
     principal = identify(request.headers.get("x-evidence-key"))
     if not principal:
@@ -313,42 +287,7 @@ from . import v3_api as v3
 v3.register()
 app.include_router(v3.router)
 
-# v0.5 official structured ingest; global auth/RBAC firewall remains active.
-from . import v5_api as v5
-v5.register()
-app.include_router(v5.router)
-
-# v0.6 official-source beneficiary and financial continuity review.
-from . import v6_api as v6
-v6.register()
-app.include_router(v6.router)
-
-# v0.12 structured evidence hypotheses; reviewer-gated, no automated verdicts.
-from . import v12_api as v12
-v12.register()
-app.include_router(v12.router)
-
-@app.get('/eie', response_class=HTMLResponse)
-def evidence_intelligence_console():
-    from pathlib import Path
-    return Path(__file__).with_name('eie_console.html').read_text(encoding='utf-8')
-
-# v0.13: source-anchored multilingual candidates, under the existing RBAC firewall.
-from . import v13_api
-v13_api.register()
-app.include_router(v13_api.router)
-
-# v0.14: strict time-scoped contradictory-source leads; human review only.
-from . import v14_api as v14
-v14.register()
-app.include_router(v14.router)
-
-# v0.15 bounded, provenance-preserving human-reviewed research cycles.
-from . import v15_api as v15
-v15.register()
-app.include_router(v15.router)
-
-@app.get('/eie-cycle', response_class=HTMLResponse)
-def evidence_cycle_console():
-    from pathlib import Path
-    return Path(__file__).with_name('eie_cycle_console_v15.html').read_text(encoding='utf-8')
+# v0.16: full-document paginated audit with no autonomous factual promotion.
+from . import v16_api as v16
+v16.register()
+app.include_router(v16.router)

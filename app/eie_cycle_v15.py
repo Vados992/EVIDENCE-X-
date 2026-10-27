@@ -137,6 +137,9 @@ def run_cycle(db: Session, *, subject_id:str, scope_key:str, source_ids:list[str
                                    for c in result.get('candidates',[])[:LIMIT_FINDINGS]],
                                'whole_document_checked':result.get('whole_document_checked',False),
                                'coverage_warning':result.get('coverage_warning'),
+                               'pdf_total_pages':result.get('pdf_total_pages'),
+                               'pages_processed_count':len(result.get('pages_processed',[])),
+                               'page_processing':result.get('pdf_processing'),
                                'candidate_ids':[x['id'] for x in result.get('candidates',[])][:60]})
                 accepted_source_ids.append(source_id)
                 counters['processed_sources']+=1
