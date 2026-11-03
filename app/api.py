@@ -115,8 +115,13 @@ def entity_create(data: EntityIn, db: Session = Depends(session)):
 
 
 @app.get("/sources")
-def sources(db: Session = Depends(session)):
-    docs = db.scalars(select(Source).order_by(Source.retrieved_at.desc()).limit(100)).all()
+def sources(limit: int = Query(default=100, ge=1, le=100), db: Session = Depends(session)):
+    # Stable tie-breaking for sources captured in the same transaction. Select
+    # metadata only: listing sources must not load/decrypt their evidence bytes.
+    docs = db.execute(select(
+        Source.id, Source.provider, Source.external_id, Source.source_url,
+        Source.sha256, Source.source_status, Source.retrieved_at,
+    ).order_by(Source.retrieved_at.desc(), Source.id).limit(limit)).all()
     return [{"id": d.id, "provider": d.provider, "external_id": d.external_id, "source_url": d.source_url,
              "sha256": d.sha256, "status": d.source_status, "retrieved_at": str(d.retrieved_at)} for d in docs]
 
@@ -266,7 +271,7 @@ from starlette.responses import JSONResponse as StarletteJSONResponse
 @app.middleware("http")
 async def role_firewall(request: Request, call_next):
     path = request.url.path
-    if path in ("/", "/health", "/docs", "/openapi.json", "/redoc"):
+    if path in ("/", "/eie", "/health", "/docs", "/openapi.json", "/redoc"):
         return await call_next(request)
     principal = identify(request.headers.get("x-evidence-key"))
     if not principal:
@@ -286,6 +291,41 @@ async def role_firewall(request: Request, call_next):
 from . import v3_api as v3
 v3.register()
 app.include_router(v3.router)
+
+# v0.5 official structured ingest; global auth/RBAC firewall remains active.
+from . import v5_api as v5
+v5.register()
+app.include_router(v5.router)
+
+# v0.6 official-source beneficiary and financial continuity review.
+from . import v6_api as v6
+v6.register()
+app.include_router(v6.router)
+
+# v0.12 structured evidence hypotheses; reviewer-gated, no automated verdicts.
+from . import v12_api as v12
+v12.register()
+app.include_router(v12.router)
+
+@app.get('/eie', response_class=HTMLResponse)
+def evidence_intelligence_console():
+    from pathlib import Path
+    return Path(__file__).with_name('eie_console.html').read_text(encoding='utf-8')
+
+# v0.13: source-anchored multilingual candidates, under the existing RBAC firewall.
+from . import v13_api
+v13_api.register()
+app.include_router(v13_api.router)
+
+# v0.14: strict time-scoped contradictory-source leads; human review only.
+from . import v14_api as v14
+v14.register()
+app.include_router(v14.router)
+
+# v0.15: persisted cycle receipts, still behind the existing RBAC firewall.
+from . import v15_api as v15
+v15.register()
+app.include_router(v15.router)
 
 # v0.16: full-document paginated audit with no autonomous factual promotion.
 from . import v16_api as v16
