@@ -29,7 +29,7 @@ Copyright 2026 Vadym Tsinderhoz.
 
 ## Scanner implementation note
 
-The first Gitleaks Action run was reviewed at log level. Although all branches were fetched, the action invoked Gitleaks with `--log-opts=-1` and scanned only one commit. That result is deliberately excluded from the history-audit evidence. The workflow was changed to invoke the pinned Gitleaks CLI directly with `--log-opts=--all`; only the result of that corrected workflow on the final PR head can close the secret-scan gate.
+The first Gitleaks Action run was reviewed at log level. Although all branches were fetched, the action invoked Gitleaks with `--log-opts=-1` and scanned only one commit. That result is deliberately excluded from the history-audit evidence. The workflow was changed to invoke the pinned Gitleaks CLI directly with `--log-opts=--all`. The first full-ref scan examined 135 commits and reported three findings: two documented `YOUR_EVIDENCE_X_API_KEY` placeholders in README curl examples and one `SYNTHETIC-INVOICE-001` benchmark scope label. These are non-credential placeholders; exact fingerprints only are allowlisted in `.gitleaks.toml`. A clean rerun on the final PR head is still required to close this gate.
 
 ## Privacy finding
 
