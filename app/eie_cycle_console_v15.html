@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVIDENCE-X | Source-to-Hypothesis Research Cycle</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#081521;color:#ecf4fb}*{box-sizing:border-box}
+main{max-width:1100px;margin:auto;padding:30px 22px}header{border-bottom:1px solid #344655;padding:18px 0;margin-bottom:20px}
+section{background:#12263a;border:1px solid #31516b;padding:18px;border-radius:10px;margin:18px 0}
+label{display:block;margin:12px 0;font-size:14px}input,textarea,select{display:block;margin-top:6px;width:100%;background:#0c1d2c;border:1px solid #46627c;border-radius:6px;padding:11px;color:#f1f7ff;font:inherit}
+button{background:#7be5ce;border:0;border-radius:6px;padding:12px 16px;cursor:pointer;font-weight:700}code{color:#ade6e0}pre{white-space:pre-wrap;word-break:break-word;background:#06101b;border:1px solid #28465c;padding:18px;border-radius:8px;max-height:670px;overflow:auto}
+small{color:#b2c6d6}a{color:#9ce5e7}
+</style></head>
+<body><main><header><h1>EVIDENCE-X · Research Cycle v0.15</h1><small>Original document → unreviewed candidates → disagreements → hypothesis → missing records → independent human review.</small></header>
+<section><p><strong>Research-only.</strong> This console does not authenticate external claims, retrieve unavailable bank data, determine wrongdoing, or confirm allegations. It reads already archived source IDs. All findings require independent review.</p></section>
+<section><h2>Start a bounded case cycle</h2>
+<label>Investigator API key<input id="key" type="password" autocomplete="off" placeholder="X-Evidence-Key" /></label>
+<label>Subject entity ID<input id="subject" placeholder="Existing entity ID" /></label>
+<label>Exact invoice, project or contract reference<input id="scope" placeholder="e.g. INV-2026-001" /></label>
+<label>Source IDs (comma-separated, up to 20)<textarea id="sources" rows="3" placeholder="Source ID 1, Source ID 2"></textarea></label>
+<label>Hypothesis type<select id="kind"><option value="procurement_execution">Procurement execution</option><option value="payment_continuity">Payment continuity</option><option value="corporate_identity">Corporate identity</option><option value="ownership_link">Ownership link</option><option value="conflict_of_interest">Conflict of interest</option></select></label>
+<label>Neutral testable research question<textarea id="question" rows="3">Which original records independently confirm the specified contract's execution and settlement?</textarea></label>
+<label>Optional target entity ID<input id="target" placeholder="Leave blank if unknown" /></label>
+<label>PDF page limit per source<input id="pages" type="number" min="1" max="40" value="25" /></label>
+<button id="start">Generate evidence review queue</button>
+</section><section><h2>Audit-ready cycle receipt</h2><p><small>Receipt includes locally computed SHA-256, processed/blocked source states and pending documentary requirements. Existing hypotheses are reused, not promoted.</small></p><pre id="out" role="status">No cycle run yet.</pre></section>
+<footer><a href="/eie">Earlier evidence engine</a> · <a href="/docs">API</a></footer></main>
+<script>
+const el=id=>document.getElementById(id);el('start').onclick=async()=>{
+  el('out').textContent='Running local research analysis…';
+  try{
+    const payload={subject_id:el('subject').value.trim(),scope_key:el('scope').value.trim(),
+      source_ids:el('sources').value.split(',').map(x=>x.trim()).filter(Boolean),
+      hypothesis_kind:el('kind').value,question:el('question').value.trim(),max_pages:Number(el('pages').value)};
+    if(el('target').value.trim())payload.target_id=el('target').value.trim();
+    const response=await fetch('/v15/research/cycles',{method:'POST',headers:{'Content-Type':'application/json','X-Evidence-Key':el('key').value},body:JSON.stringify(payload)});
+    const json=await response.json();if(!response.ok)throw Error('HTTP '+response.status+' '+JSON.stringify(json));
+    el('out').textContent=JSON.stringify(json,null,2);
+  }catch(e){el('out').textContent=e.message}
+};
+</script></body></html>

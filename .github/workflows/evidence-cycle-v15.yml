@@ -1,0 +1,48 @@
+name: EVIDENCE-X v0.15 bounded investigative cycle
+on:
+  push:
+    paths:
+      - 'app/eie_cycle_v15.py'
+      - 'app/v15_api.py'
+      - 'app/api.py'
+      - 'app/eie_cycle_console_v15.html'
+      - 'tests/test_eie_cycle_v15.py'
+      - 'tests/test_independent_eval_v15.py'
+      - 'tools/evaluate_independent_v15.py'
+      - 'benchmarks/**'
+      - 'migrations/versions/c15e1e000015_eie_cycle_receipts_v015.py'
+      - '.github/workflows/evidence-cycle-v15.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deterministic-cycle-and-metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m compileall -q app tools
+      - run: python -m pytest -q tests/test_eie_cycle_v15.py tests/test_independent_eval_v15.py
+      - run: python -m tools.evaluate_independent_v15 benchmarks/synthetic_example_v15.json --output validation/v15-synthetic-only.json
+      - name: Preserve synthetic-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: v15-synthetic-only-not-independent-validation
+          path: validation/v15-synthetic-only.json
+  fresh-sqlite-migration:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./v15-ci.sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: alembic current
+      - run: python -c "import sqlite3;assert 'eie_cycle_receipts_v15' in {x[0] for x in sqlite3.connect('v15-ci.sqlite').execute(\"SELECT name FROM sqlite_master WHERE type='table'\")};print('cycle table present')"

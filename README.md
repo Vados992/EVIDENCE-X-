@@ -1,3 +1,15 @@
+# EVIDENCE-X v0.17 — scheduled official-source discovery
+
+**New in this branch:** persistent discovery campaigns, a scheduled Docker worker, TED and EU Funding & Tenders search adapters, allowlisted official RSS/Atom ingestion, direct official-document capture, deduplicated leads, run receipts, and an additive PostgreSQL migration. API prefix: `/v17/discovery`. Setup and limits: [AUTONOMOUS_COLLECTION_V017.md](AUTONOMOUS_COLLECTION_V017.md).
+
+This is a draft engineering increment on top of the open v0.15/v0.16 integration branch. Search snapshots are classified as discovery leads, not underlying contracts or proof of payment. Additional national feeds require verified current URLs; the seeded German/French feeds are documented in the v0.17 setup guide. No complete source coverage, OCR completeness, independent model accuracy, legal admissibility, or autonomous factual verdict is claimed. Review PR #21 and its CI before merging.
+
+---
+
+## Evidence Intelligence v0.15 — bounded end-to-end research cycle
+
+[Technical scope and limitations](EVIDENCE_INTELLIGENCE_V015.md). Authenticated POST `/v15/research/cycles` and local UI `/eie-cycle` orchestrate preserved-source integrity checks, multilingual source-candidate extraction, date-scoped potential disagreements, unverified hypotheses and missing-document requests. An archived research-cycle receipt is SHA-256 verifiable. Human approval remains mandatory: no automatic proof of corruption, ownership, payments or guilt. The only included quality dataset is synthetic; real independent accuracy is **not** established.
+
 # EVIDENCE-X v0.12 — Evidence Intelligence Engine
 
 New source-grounded hypotheses, dated and scope-matched potential contradiction leads, cross-jurisdiction exact identifier proposals, documentary cash-gap analysis, independent reviewer decisions and PDF evidence plans. Local UI: `/eie`. See [EVIDENCE_INTELLIGENCE_V012.md](EVIDENCE_INTELLIGENCE_V012.md). **Not a guilt classifier, autonomous LLM investigation, or a legally certified platform.** Production source data and private keys must not be placed in this public repository.

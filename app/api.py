@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .connectors import UpstreamError, gleif_candidates, gleif_import, import_csv, official_document, ted_search
-from .db import Claim, ClaimSource, Edge, Entity, Run, Session as DbSession, Source, init_db
+from .db import Claim, ClaimSource, Edge, Entity, Run, Session as DbSession, Source, engine, init_db
 from .security_v3 import identify, require_minimum, production_check, CURRENT_ACTOR
 from .evidence import add_edge, append_audit, dossier, find_paths, verify_audit
 
@@ -25,7 +25,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="EVIDENCE-X", version="0.4.0", lifespan=lifespan,
+app = FastAPI(title="EVIDENCE-X", version="0.3.0", lifespan=lifespan,
               description="Source-grounded investigations, NOT a criminal guilt classifier")
 
 
@@ -85,35 +85,39 @@ class CsvIn(BaseModel):
     id_column: str
 
 
-@app.get("/health")
-def health():
-    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.4.0", "external_data_verified": False}
 
 
 @app.get("/health/ready")
-def readiness():
-    """Database readiness is distinct from liveness and external-provider coverage."""
-    from sqlalchemy import text
+def readiness(_actor: str = Depends(authenticated)):
+    """Authenticated readiness probe; distinguishes a live process from a migrated deployment."""
     from sqlalchemy import inspect
-    from .db import engine
-    from .security_v3 import fernet
+    from alembic.migration import MigrationContext
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
     try:
-        with engine.connect() as conn:
-            conn.execute(text('SELECT 1'))
-            migrated = ('alembic_version' in inspect(conn).get_table_names())
-        if engine.dialect.name == 'postgresql' and not migrated:
-            return JSONResponse(status_code=503, content={'state':'not_ready','database':'postgresql',
-                'schema_migrated':False,'encryption_configured':bool(fernet())})
-        return {'state': ('ready_for_controlled_testing_not_public_production'
-                          if engine.dialect.name=='postgresql' else 'development_only_not_postgresql'),
-                'database':engine.dialect.name,'schema_migrated':migrated,
-                'encryption_configured':bool(fernet()),
-                'external_sources_validated':False,
-                'legal_certification':False}
-    except Exception as exc:
-        return JSONResponse(status_code=503, content={'state':'not_ready',
-                'error_type':type(exc).__name__,
-                'warning':'No database credentials or raw error messages exposed'})
+        with engine.connect() as connection:
+            inspector = inspect(connection)
+            tables = set(inspector.get_table_names())
+            migrated = "alembic_version" in tables
+            current = MigrationContext.configure(connection).get_current_revision() if migrated else None
+        expected = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
+        migrated = bool(migrated and current == expected)
+    except Exception:
+        migrated = False
+    encryption = bool(os.getenv("EVIDENCE_X_EVIDENCE_KEY"))
+    database = engine.dialect.name
+    ready = database == "postgresql" and migrated and encryption
+    return JSONResponse(content={
+        "service": "EVIDENCE-X",
+        "database": database,
+        "schema_migrated": migrated,
+        "encryption_configured": encryption,
+        "state": "ready_for_controlled_testing_not_public_production" if ready else "not_ready",
+    }, status_code=200 if ready else 503)
+
+@app.get("/health")
+def health():
+    return {"service": "EVIDENCE-X", "status": "ok", "build": "0.3.0", "external_data_verified": False}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -141,8 +145,13 @@ def entity_create(data: EntityIn, db: Session = Depends(session)):
 
 
 @app.get("/sources")
-def sources(db: Session = Depends(session)):
-    docs = db.scalars(select(Source).order_by(Source.retrieved_at.desc()).limit(100)).all()
+def sources(limit: int = Query(default=100, ge=1, le=100), db: Session = Depends(session)):
+    # Stable tie-breaking for sources captured in the same transaction. Select
+    # metadata only: listing sources must not load/decrypt their evidence bytes.
+    docs = db.execute(select(
+        Source.id, Source.provider, Source.external_id, Source.source_url,
+        Source.sha256, Source.source_status, Source.retrieved_at,
+    ).order_by(Source.retrieved_at.desc(), Source.id).limit(limit)).all()
     return [{"id": d.id, "provider": d.provider, "external_id": d.external_id, "source_url": d.source_url,
              "sha256": d.sha256, "status": d.source_status, "retrieved_at": str(d.retrieved_at)} for d in docs]
 
@@ -342,3 +351,19 @@ app.include_router(v13_api.router)
 from . import v14_api as v14
 v14.register()
 app.include_router(v14.router)
+
+# v0.15: persisted cycle receipts, still behind the existing RBAC firewall.
+from . import v15_api as v15
+v15.register()
+app.include_router(v15.router)
+
+# v0.16: full-document paginated audit with no autonomous factual promotion.
+from . import v16_api as v16
+v16.register()
+app.include_router(v16.router)
+
+
+# v0.17 persistent scheduled official-source discovery.
+from . import v17_api as v17
+v17.register()
+app.include_router(v17.router)
