@@ -4,8 +4,9 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from app.db import Base
-from app.discovery_v17 import DiscoveryCampaignV17, DiscoveryHitV17, DiscoveryRunV17, create_campaign, parse_feed, run_campaign, seed_vaccine_campaigns
+from app.discovery_v17 import DiscoveryCampaignV17, DiscoveryHitV17, DiscoveryRunV17, create_campaign, parse_feed, run_campaign, run_due_campaigns, seed_vaccine_campaigns
 from app.evidence import capture
+from app.db import now
 @pytest.fixture
 def db():
     engine=create_engine("sqlite://",connect_args={"check_same_thread":False},poolclass=StaticPool)
@@ -78,3 +79,21 @@ def test_vaccine_bootstrap_includes_verified_national_feed_urls(db):
     assert "https://www.bundestag.de/static/appdata/includes/rss/gesundheit.rss" in urls
     assert "https://www.senat.fr/themes/rss/therss20.rss" in urls
     assert all(x.query for x in rows)
+
+
+@pytest.mark.asyncio
+async def test_due_worker_runs_only_due_campaigns(monkeypatch, db):
+    from datetime import timedelta
+    campaign=create_campaign(db,name="Scheduled official report",provider="direct_document",
+        target_url="https://www.eca.europa.eu/report.pdf")
+    campaign.next_run_at=now()-timedelta(minutes=1)
+    captured=capture(db,"official_direct_document","scheduled-fixture",campaign.target_url,
+        b"%PDF-1.4 scheduled fixture","application/pdf")
+    async def fake_document(db,url,external_id,provider):
+        return {"source_id":captured.id,"sha256":captured.sha256}
+    monkeypatch.setattr("app.discovery_v17.official_document",fake_document)
+    first=await run_due_campaigns(db)
+    assert len(first)==1 and first[0]["status"]=="completed"
+    db.commit()
+    second=await run_due_campaigns(db)
+    assert second==[]
