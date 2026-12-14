@@ -91,7 +91,7 @@ def main() -> int:
     status, created = request("/v17/discovery/campaigns", key=key, method="POST", payload={
         "name": CAMPAIGN_NAME,
         "provider": "official_feed",
-        "query": "COVID|Corona|Impfstoff|Impfung|Pandemie",
+        "query": "EVIDENCE_X_CI_SMOKE_NO_MATCH_8472",
         "target_url": FEED_URL,
         "jurisdiction": "DE",
         "interval_hours": 24,
@@ -100,13 +100,9 @@ def main() -> int:
         raise SystemExit(f"FAIL: could not create worker smoke campaign: HTTP {status}, body={created}")
     campaign_id = created["id"]
 
-    status, bootstrap = request("/v17/discovery/campaigns/bootstrap-vaccine-case", key=key, method="POST")
-    if status != 200 or len(bootstrap.get("created", [])) + len(bootstrap.get("existing", [])) < 10:
-        raise SystemExit(f"FAIL: starter campaign bootstrap did not return ten campaigns: HTTP {status}, body={bootstrap}")
-
     print("PASS: API is live; authentication and PostgreSQL/Alembic/encryption readiness verified.")
     print("PASS: API, PostgreSQL, source worker and Discovery Worker containers are running.")
-    print("PASS: ten starter campaigns bootstrapped; waiting for Discovery Worker to execute the smoke campaign.")
+    print("Waiting for Discovery Worker to execute the isolated smoke campaign before bootstrapping the starter set.")
 
     while time.monotonic() < deadline:
         status, data = request("/v17/discovery/campaigns", key=key)
@@ -120,8 +116,12 @@ def main() -> int:
                 status, hits = request("/v17/discovery/hits?campaign_id=" + campaign_id, key=key)
                 if status != 200 or not isinstance(hits.get("hits"), list):
                     raise SystemExit(f"FAIL: hits endpoint did not return a valid response: HTTP {status}, body={hits}")
+                status, bootstrap = request("/v17/discovery/campaigns/bootstrap-vaccine-case", key=key, method="POST")
+                if status != 200 or len(bootstrap.get("created", [])) + len(bootstrap.get("existing", [])) < 10:
+                    raise SystemExit(f"FAIL: starter campaign bootstrap did not return ten campaigns: HTTP {status}, body={bootstrap}")
                 print("PASS: Discovery Worker executed the due campaign and persisted last_run_at.")
                 print(f"PASS: campaign hits endpoint responds ({len(hits['hits'])} hit(s); zero hits is not interpreted as absence).")
+                print("PASS: ten idempotent starter campaigns bootstrapped.")
                 print("Worker log excerpt:")
                 for line in logs.splitlines():
                     if "campaign run:" in line:
