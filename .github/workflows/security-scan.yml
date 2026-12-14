@@ -38,3 +38,14 @@ jobs:
           path: gitleaks-report.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Inventory personal contact patterns across every fetched ref
+        if: always()
+        run: python tools/privacy_scan.py --output privacy-scan.json
+      - name: Preserve redacted privacy inventory for human review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: privacy-scan-inventory
+          path: privacy-scan.json
+          if-no-files-found: warn
+          retention-days: 14
