@@ -113,6 +113,24 @@ Optional source-sync worker settings:
 
 `EVIDENCE_X_BORME_DATES` remains in the example configuration for compatibility with the BORME workstream; the current `app.worker` cycle does not consume it. Empty optional values are valid. JSON-valued variables must contain valid JSON, not shell-style comma-separated lists.
 
+### Windows PowerShell validation
+
+Run the repository's Windows preflight from PowerShell:
+
+```powershell
+.\tools\windows_install_check.ps1
+```
+
+This checks the required commands, generates missing first-install secrets without printing them, confirms that `.env` is ignored by Git, validates the API/Fernet key formats, and parses the Compose model. It does not start containers.
+
+For a full local Windows runtime check, use Docker Desktop with the Linux container engine enabled, then run:
+
+```powershell
+.\tools\windows_install_check.ps1 -StartStack
+```
+
+The full check builds and starts the stack and runs the same API/database/Discovery Worker smoke test used by the Linux CI job. The stack is left running and the database volume is preserved. Run this only on a fresh test deployment before adding real evidence. The GitHub Windows job validates the PowerShell install path and Compose configuration; the full Linux-container runtime check must be run on a Windows machine with Docker Desktop in Linux-container mode.
+
 ## 5. Start the stack
 
 From the repository root:

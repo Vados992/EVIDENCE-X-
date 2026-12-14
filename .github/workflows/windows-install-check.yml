@@ -1,0 +1,35 @@
+name: Windows clean-install preflight
+
+on:
+  push:
+    branches: [main, "docs/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-install-preflight:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Windows PowerShell install path
+        shell: pwsh
+        run: .\tools\windows_install_check.ps1
+
+      - name: Compile Python smoke-test tools
+        shell: pwsh
+        run: python -m py_compile tools/generate_secrets.py tools/smoke_compose.py
+
+      - name: Verify smoke-test CLI entry point
+        shell: pwsh
+        run: python tools/smoke_compose.py --help
