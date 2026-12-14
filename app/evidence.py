@@ -26,6 +26,10 @@ ALLOWED_DOCUMENT_HOSTS = {
     "www.boe.es", "registo.justica.gov.pt", "justica.gov.pt",
     "irn.justica.gov.pt", "www.handelsregister.de", "www.unternehmensregister.de",
     "www.bundesanzeiger.de", "www.registradores.org", "sede.registradores.org",
+    "www.tribunaldecontas.pt", "www.parlamento.pt", "www.dgs.pt",
+    "www.bundestag.de", "www.bundesrechnungshof.de", "www.bundesregierung.de",
+    "www.bundesgesundheitsministerium.de", "www.senat.fr", "www.assemblee-nationale.fr",
+    "www.ccomptes.fr", "www.sante.gouv.fr", "www.santepubliquefrance.fr",
 }
 
 
