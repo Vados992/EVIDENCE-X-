@@ -11,7 +11,7 @@ Providers:
 Start:
 1. Configure .env from .env.example. Use PostgreSQL and a real Fernet key for a controlled installation.
 2. Run docker compose up --build -d. The discovery-worker polls every 60 seconds and does nothing until campaigns exist.
-3. Call POST /v17/discovery/campaigns/bootstrap-vaccine-case with an investigator/admin key to create six starter EU TED/SEDIA search campaigns.
+3. Call POST /v17/discovery/campaigns/bootstrap-vaccine-case with an investigator/admin key to create six EU TED/SEDIA searches plus four filtered official feeds: German Bundestag health, French Senate health, EU and reports.
 4. Add national official RSS/Atom feeds and direct documents through POST /v17/discovery/campaigns. Use jurisdiction labels PT, DE, FR or EU.
 5. Inspect GET /v17/discovery/campaigns, /hits and /runs/{id}. Select captured primary originals for /v15 or /v16 review.
 
@@ -26,8 +26,8 @@ Example request:
 The URL above is illustrative; verify the institution's current official feed URL before adding it.
 
 Limits:
-- Complete coverage of every EU/national portal is not claimed. National feed endpoints must be verified before configuration.
-- TED and SEDIA search snapshots are discovery leads, not underlying contracts or payment documents.
+- Complete coverage of every EU/national portal is not claimed. Portugal and additional national feed endpoints must be verified before configuration. The seeded German/French feed URLs are sourced from the institutions' own RSS catalogues.
+- TED and SEDIA search snapshots are discovery leads, not underlying contracts or payment documents. The Bundestag/Senate feeds are current-publication monitoring, not complete 2020–2023 historical archives.
 - No anti-bot bypass, authentication circumvention, arbitrary crawling or non-public data collection.
 - Image-only PDF pages retain the v0.16 low-text/OCR warning; this worker does not claim OCR.
 - Search results, hashes and graph links do not establish motive, causation, payment, ownership, wrongdoing or legal liability.
