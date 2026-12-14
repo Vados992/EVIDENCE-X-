@@ -15,6 +15,12 @@ Start:
 4. Add national official RSS/Atom feeds and direct documents through POST /v17/discovery/campaigns. Use jurisdiction labels PT, DE, FR or EU.
 5. Inspect GET /v17/discovery/campaigns, /hits and /runs/{id}. Select captured primary originals for /v15 or /v16 review.
 
+
+Seeded official feeds:
+- Germany: Bundestag health RSS at https://www.bundestag.de/static/appdata/includes/rss/gesundheit.rss. Official feed catalogue: https://www.bundestag.de/services/rss/.
+- France: Senate health RSS at https://www.senat.fr/themes/rss/therss20.rss, EU RSS at https://www.senat.fr/themes/rss/therss8.rss, and reports RSS at https://www.senat.fr/rss/rapports.rss. Official feed catalogue: https://www.senat.fr/flux-rss.html.
+- Portugal: no feed is preconfigured in this increment; add a verified Tribunal de Contas or Assembleia da República source after confirming its current official endpoint.
+
 Example request:
 {
   "name": "Portuguese Court of Auditors feed",
