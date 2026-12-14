@@ -1,0 +1,41 @@
+from __future__ import annotations
+import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+from app.db import Base
+from app.discovery_v17 import DiscoveryCampaignV17, DiscoveryHitV17, DiscoveryRunV17, create_campaign, parse_feed, run_campaign, seed_vaccine_campaigns
+from app.evidence import capture
+@pytest.fixture
+def db():
+    engine=create_engine("sqlite://",connect_args={"check_same_thread":False},poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as session: yield session
+    engine.dispose()
+def test_campaign_validation_and_vaccine_bootstrap_idempotent(db):
+    with pytest.raises(ValueError): create_campaign(db,name="Bad",provider="unknown",query="vaccine")
+    result=seed_vaccine_campaigns(db);assert len(result["created"])==6
+    again=seed_vaccine_campaigns(db);assert len(again["created"])==0 and len(again["existing"])==6
+    assert db.query(DiscoveryCampaignV17).count()==6
+def test_campaign_rejects_non_allowlisted_urls(db):
+    with pytest.raises(ValueError,match="allowlist"):
+        create_campaign(db,name="Unsafe feed",provider="official_feed",target_url="https://example.com/feed.xml")
+    with pytest.raises(ValueError):
+        create_campaign(db,name="Too frequent",provider="ted",query="vaccine supply",interval_hours=1)
+def test_parse_feed_accepts_official_links_and_drops_external_links():
+    raw=b"""<?xml version="1.0"?><rss version="2.0"><channel>
+    <item><title>Official report</title><link>https://www.eca.europa.eu/report.pdf</link><pubDate>2026-12-01</pubDate></item>
+    <item><title>External tracker</title><link>https://example.com/report</link></item></channel></rss>"""
+    items=parse_feed(raw,"https://www.eca.europa.eu/rss.xml")
+    assert len(items)==1 and items[0]["title"]=="Official report"
+@pytest.mark.asyncio
+async def test_direct_document_campaign_preserves_original(monkeypatch,db):
+    campaign=create_campaign(db,name="Official audit",provider="direct_document",target_url="https://www.eca.europa.eu/report.pdf")
+    captured=capture(db,"official_direct_document","fixture",campaign.target_url,b"%PDF-1.4 fixture","application/pdf")
+    async def fake_document(db,url,external_id,provider): return {"source_id":captured.id,"sha256":captured.sha256}
+    monkeypatch.setattr("app.discovery_v17.official_document",fake_document)
+    result=await run_campaign(db,campaign.id)
+    assert result["status"]=="completed" and result["captured"]==1
+    hit=db.scalar(select(DiscoveryHitV17).where(DiscoveryHitV17.campaign_id==campaign.id))
+    assert hit is not None and hit.source_id==captured.id and hit.state=="official_document_captured"
+    assert db.query(DiscoveryRunV17).count()==1
