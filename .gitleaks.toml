@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact documented placeholders only: local API-key examples and a synthetic benchmark scope identifier. These are not credentials."
+fingerprints = [
+  "e8cef54a6b133c7fe88b06a4d2708df0bbe66da8:README.md:curl-auth-header:38",
+  "e8cef54a6b133c7fe88b06a4d2708df0bbe66da8:README.md:curl-auth-header:44",
+  "30d4106d4d74395d82ae33dd7d6337b45c5f7293:benchmarks/semantic_holdout_v13.json:generic-api-key:6"
+]
