@@ -27,4 +27,14 @@ jobs:
             -v "$PWD:/repo" \
             -w /repo \
             zricethezav/gitleaks:v8.24.3 \
-            detect --source=/repo --log-opts="--all" --redact --exit-code 1
+            detect --source=/repo --log-opts="--all" --redact \
+            --report-format=json --report-path=/repo/gitleaks-report.json \
+            --exit-code 1
+      - name: Preserve redacted findings for triage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-redacted-findings
+          path: gitleaks-report.json
+          if-no-files-found: warn
+          retention-days: 14
