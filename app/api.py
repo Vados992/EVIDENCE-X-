@@ -331,3 +331,9 @@ app.include_router(v15.router)
 from . import v16_api as v16
 v16.register()
 app.include_router(v16.router)
+
+
+# v0.17 persistent scheduled official-source discovery.
+from . import v17_api as v17
+v17.register()
+app.include_router(v17.router)
