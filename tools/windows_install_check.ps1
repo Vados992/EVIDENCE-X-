@@ -60,7 +60,8 @@ if ($envValues["EVIDENCE_X_API_KEY"].Length -lt 32) {
 }
 
 try {
-    $fernetBytes = [Convert]::FromBase64String($envValues["EVIDENCE_X_EVIDENCE_KEY"])
+    $fernetBase64 = $envValues["EVIDENCE_X_EVIDENCE_KEY"].Replace("-", "+").Replace("_", "/")
+    $fernetBytes = [Convert]::FromBase64String($fernetBase64)
 }
 catch {
     throw "EVIDENCE_X_EVIDENCE_KEY is not valid Base64."
