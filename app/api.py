@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .connectors import UpstreamError, gleif_candidates, gleif_import, import_csv, official_document, ted_search
-from .db import Claim, ClaimSource, Edge, Entity, Run, Session as DbSession, Source, init_db
+from .db import Claim, ClaimSource, Edge, Entity, Run, Session as DbSession, Source, engine, init_db
 from .security_v3 import identify, require_minimum, production_check, CURRENT_ACTOR
 from .evidence import add_edge, append_audit, dossier, find_paths, verify_audit
 
@@ -84,6 +84,36 @@ class CsvIn(BaseModel):
     reference_url: str
     id_column: str
 
+
+
+
+@app.get("/health/ready")
+def readiness(_actor: str = Depends(authenticated)):
+    """Authenticated readiness probe; distinguishes a live process from a migrated deployment."""
+    from sqlalchemy import inspect
+    from alembic.migration import MigrationContext
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    try:
+        with engine.connect() as connection:
+            inspector = inspect(connection)
+            tables = set(inspector.get_table_names())
+            migrated = "alembic_version" in tables
+            current = MigrationContext.configure(connection).get_current_revision() if migrated else None
+        expected = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
+        migrated = bool(migrated and current == expected)
+    except Exception:
+        migrated = False
+    encryption = bool(os.getenv("EVIDENCE_X_EVIDENCE_KEY"))
+    database = engine.dialect.name
+    ready = database == "postgresql" and migrated and encryption
+    return {
+        "service": "EVIDENCE-X",
+        "database": database,
+        "schema_migrated": migrated,
+        "encryption_configured": encryption,
+        "state": "ready_for_controlled_testing_not_public_production" if ready else "not_ready",
+    }, (200 if ready else 503)
 
 @app.get("/health")
 def health():
