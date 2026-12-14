@@ -17,7 +17,7 @@ Copyright 2026 Vadym Tsinderhoz.
 
 | Gate | Current evidence | Status |
 |---|---|---|
-| Secret scan of all commits, tags and branches | No complete Gitleaks/TruffleHog result covering all refs is attached. Pattern searches on the default branch are not a substitute. | BLOCKED |
+| Secret scan of all commits, tags and branches | Initial Gitleaks Action run inspected in logs scanned only the latest commit (`--log-opts=-1`), so it is not accepted as a history audit. The workflow was corrected to run Gitleaks 8.24.3 with `--log-opts=--all` after a full-depth checkout; the corrected run must complete successfully on the final PR head. | IN PROGRESS |
 | Git history review | Default-branch API returned 93 commits. Commit metadata repeatedly exposes the author's email address. Historical file contents have not been comprehensively scanned. | PARTIAL |
 | Public branch review | 22 branch names enumerated. All branch trees and file contents have not been exhaustively inspected. | BLOCKED |
 | Privacy and confidential-data review | Selected public documentation and source-ledger material inspected; no complete file-by-file or artifact review completed. | BLOCKED |
@@ -26,6 +26,10 @@ Copyright 2026 Vadym Tsinderhoz.
 | Fixed version | Baseline commit SHA recorded. No release tag or signed release is asserted. | PARTIAL |
 | Reproducible tests | CI workflow definitions inspected. No current CI run result for the baseline commit was returned by the connected status endpoint. Historical validation is dated 25 October 2026. | PARTIAL |
 | Feature maturity | Historical documentation identifies limitations; a full module-by-module current-state verification is outstanding. | PARTIAL |
+
+## Scanner implementation note
+
+The first Gitleaks Action run was reviewed at log level. Although all branches were fetched, the action invoked Gitleaks with `--log-opts=-1` and scanned only one commit. That result is deliberately excluded from the history-audit evidence. The workflow was changed to invoke the pinned Gitleaks CLI directly with `--log-opts=--all`; only the result of that corrected workflow on the final PR head can close the secret-scan gate.
 
 ## Privacy finding
 
