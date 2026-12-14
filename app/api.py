@@ -107,13 +107,13 @@ def readiness(_actor: str = Depends(authenticated)):
     encryption = bool(os.getenv("EVIDENCE_X_EVIDENCE_KEY"))
     database = engine.dialect.name
     ready = database == "postgresql" and migrated and encryption
-    return {
+    return JSONResponse(content={
         "service": "EVIDENCE-X",
         "database": database,
         "schema_migrated": migrated,
         "encryption_configured": encryption,
         "state": "ready_for_controlled_testing_not_public_production" if ready else "not_ready",
-    }, (200 if ready else 503)
+    }, status_code=200 if ready else 503)
 
 @app.get("/health")
 def health():
