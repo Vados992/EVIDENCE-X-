@@ -16,6 +16,10 @@ from app.intelligence_v12 import InvestigationHypothesis
 @pytest.fixture
 def db(monkeypatch):
     monkeypatch.setenv('EVIDENCE_X_EVIDENCE_KEY','')
+    # Register optional parser/comparator ORM models before creating the test schema.
+    # importorskip inside the test runs after this fixture, too late for create_all().
+    import app.semantic_v13  # noqa: F401
+    import app.eie_quality_v14  # noqa: F401
     engine=create_engine('sqlite://',poolclass=StaticPool,connect_args={'check_same_thread':False})
     Base.metadata.create_all(engine)
     with Session(engine) as s:
