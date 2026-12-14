@@ -80,9 +80,6 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
-volumes:
-  postgres_data:
-
   discovery-worker:
     build: .
     restart: unless-stopped
@@ -98,3 +95,6 @@ volumes:
       - /tmp
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  postgres_data:
