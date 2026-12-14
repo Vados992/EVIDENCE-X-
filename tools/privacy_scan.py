@@ -15,6 +15,7 @@ from pathlib import Path
 
 EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])")
 PHONE = re.compile(r"(?<![A-Za-z0-9])(?:\+\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-])\d{3,4}[ .-]\d{3,4}(?![A-Za-z0-9])")
+CASE_ID = re.compile(r"\\bEVX-PFE-\\d{4}-\\d{4}-\\d+\\b")
 MAX_MATCHES = 2000
 
 
@@ -93,12 +94,17 @@ def main() -> int:
             report["text_blobs_scanned"] += 1
             for line_no, line in enumerate(text.splitlines(), 1):
                 for match in EMAIL.finditer(line):
+                    prefix = line[max(0, match.start() - 100):match.start()]
+                    if re.search(r"https?://[^\\s]*$", prefix):
+                        continue  # URL userinfo in SSRF test cases, not a contact address
                     counts["email"] += 1
                     if len(report["candidates"]) < MAX_MATCHES:
                         report["candidates"].append({
                             "ref": ref, "path": path, "line": line_no,
                             "type": "email", "masked_value": mask_email(match.group(0))
                         })
+                if CASE_ID.search(line):
+                    continue  # Numeric case identifier, not a phone number
                 for match in PHONE.finditer(line):
                     candidate = match.group(0)
                     if len(re.sub(r"\D", "", candidate)) < 8:
