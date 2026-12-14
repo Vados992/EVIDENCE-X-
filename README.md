@@ -2,7 +2,7 @@
 
 **New in this branch:** persistent discovery campaigns, a scheduled Docker worker, TED and EU Funding & Tenders search adapters, allowlisted official RSS/Atom ingestion, direct official-document capture, deduplicated leads, run receipts, and an additive PostgreSQL migration. API prefix: `/v17/discovery`. Setup and limits: [AUTONOMOUS_COLLECTION_V017.md](AUTONOMOUS_COLLECTION_V017.md).
 
-This is a draft engineering increment on top of the open v0.15/v0.16 integration branch. Search snapshots are classified as discovery leads, not underlying contracts or proof of payment. National feeds require verified current URLs. No complete source coverage, OCR completeness, independent model accuracy, legal admissibility, or autonomous factual verdict is claimed. Review PR #21 and its CI before merging.
+This is a draft engineering increment on top of the open v0.15/v0.16 integration branch. Search snapshots are classified as discovery leads, not underlying contracts or proof of payment. Additional national feeds require verified current URLs; the seeded German/French feeds are documented in the v0.17 setup guide. No complete source coverage, OCR completeness, independent model accuracy, legal admissibility, or autonomous factual verdict is claimed. Review PR #21 and its CI before merging.
 
 ---
 
