@@ -8,7 +8,7 @@ from defusedxml import ElementTree as SafeET
 from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from .connectors import official_document, ted_search
-from .db import Base, now, uid
+from .db import Base, Source, now, uid
 from .evidence import ALLOWED_DOCUMENT_HOSTS, append_audit, capture, validate_url
 from .official_v2 import fetch_official, funding_tenders_search
 
@@ -139,6 +139,16 @@ def parse_feed(raw: bytes, feed_url: str) -> list[dict[str, str | None]]:
         if len(entries) >= MAX_FEED_ITEMS: break
     return entries
 
+def _mark_reference_source(db: Session, source_id: str) -> None:
+    source = db.get(Source, source_id)
+    if source is not None and source.source_status != "reference_only":
+        source.source_status = "reference_only"
+        append_audit(db, "classify_search_snapshot_reference_only_v17", {
+            "source_id": source_id,
+            "reason": "Search response is a discovery lead, not the underlying original document.",
+        })
+
+
 def _insert_hit(db: Session, campaign: DiscoveryCampaignV17, run: DiscoveryRunV17, *,
                 external_ref: str, title: str, canonical_url: str | None,
                 published_at: str | None, source_id: str | None, state: str) -> bool:
@@ -178,7 +188,8 @@ async def _run_feed(db: Session, campaign: DiscoveryCampaignV17, run: DiscoveryR
             "feed_source_id": feed_source.id, "errors": errors}
 
 async def run_campaign(db: Session, campaign_id: str) -> dict:
-    campaign = db.get(DiscoveryCampaignV17, campaign_id)
+    campaign = db.scalar(select(DiscoveryCampaignV17).where(
+        DiscoveryCampaignV17.id == campaign_id).with_for_update())
     if campaign is None: raise ValueError("Unknown discovery campaign")
     run = DiscoveryRunV17(campaign_id=campaign.id, status="running")
     db.add(run); db.flush()
@@ -188,6 +199,7 @@ async def run_campaign(db: Session, campaign_id: str) -> dict:
         if campaign.provider == "ted":
             result = await ted_search(db, campaign.query or "", limit=50)
             source_id = result["source_id"]
+            _mark_reference_source(db, source_id)
             for item in result.get("notices", []):
                 if not isinstance(item, dict): continue
                 ref = str(item.get("publication-number") or item.get("publicationNumber") or item.get("notice-id") or "")
@@ -204,6 +216,7 @@ async def run_campaign(db: Session, campaign_id: str) -> dict:
         elif campaign.provider == "funding_tenders":
             result = await funding_tenders_search(db, campaign.query or "")
             source_id = result["source_id"]
+            _mark_reference_source(db, source_id)
             ref = "fts:" + hashlib.sha256((campaign.query or "").encode()).hexdigest()
             is_new = _insert_hit(db, campaign, run, external_ref=ref,
                 title="Funding & Tenders search: " + (campaign.query or ""), canonical_url=None,
@@ -248,19 +261,22 @@ async def run_campaign(db: Session, campaign_id: str) -> dict:
     append_audit(db, "discovery_campaign_completed_v17", {"campaign_id":campaign.id,
         "run_id":run.id,"status":run.status,"discovered":discovered,"captured":captured,"skipped":skipped})
     db.flush()
+    if discovered == 0:
+        warnings.append({"code":"ZERO_RESULTS_NOT_PROOF_OF_ABSENCE",
+            "message":"No items were returned by this run; this does not establish that no relevant records exist."})
+        run.summary_json = json.dumps({"provider":campaign.provider,"jurisdiction":campaign.jurisdiction,
+            "warnings":warnings}, ensure_ascii=False, separators=(",",":"))
     return {"run_id":run.id,"status":run.status,"discovered":discovered,"captured":captured,
         "skipped":skipped,"warnings":warnings,"errors":errors}
 
 async def run_due_campaigns(db: Session, *, limit: int = 10) -> list[dict]:
     if not 1 <= limit <= 50: raise ValueError("Worker batch limit must be 1–50")
+    current = now()
     rows = db.scalars(select(DiscoveryCampaignV17).where(
-        DiscoveryCampaignV17.enabled.is_(True)).order_by(DiscoveryCampaignV17.next_run_at).limit(200)).all()
-    current, due = now(), []
-    for row in rows:
-        scheduled = row.next_run_at
-        if scheduled.tzinfo is None: scheduled = scheduled.replace(tzinfo=timezone.utc)
-        if scheduled <= current: due.append(row.id)
-        if len(due) >= limit: break
+        DiscoveryCampaignV17.enabled.is_(True),
+        DiscoveryCampaignV17.next_run_at <= current
+    ).order_by(DiscoveryCampaignV17.next_run_at).limit(limit).with_for_update(skip_locked=True)).all()
+    due = [row.id for row in rows]
     results = []
     for campaign_id in due:
         results.append(await run_campaign(db, campaign_id))
