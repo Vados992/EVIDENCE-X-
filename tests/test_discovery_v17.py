@@ -14,9 +14,9 @@ def db():
     engine.dispose()
 def test_campaign_validation_and_vaccine_bootstrap_idempotent(db):
     with pytest.raises(ValueError): create_campaign(db,name="Bad",provider="unknown",query="vaccine")
-    result=seed_vaccine_campaigns(db);assert len(result["created"])==6
-    again=seed_vaccine_campaigns(db);assert len(again["created"])==0 and len(again["existing"])==6
-    assert db.query(DiscoveryCampaignV17).count()==6
+    result=seed_vaccine_campaigns(db);assert len(result["created"])==10
+    again=seed_vaccine_campaigns(db);assert len(again["created"])==0 and len(again["existing"])==10
+    assert db.query(DiscoveryCampaignV17).count()==10
 def test_campaign_rejects_non_allowlisted_urls(db):
     with pytest.raises(ValueError,match="allowlist"):
         create_campaign(db,name="Unsafe feed",provider="official_feed",target_url="https://example.com/feed.xml")
@@ -69,3 +69,12 @@ async def test_zero_search_results_are_not_reported_as_no_records(monkeypatch, d
     assert result["status"] == "completed"
     assert result["discovered"] == 0
     assert any(x["code"] == "ZERO_RESULTS_NOT_PROOF_OF_ABSENCE" for x in result["warnings"])
+
+
+def test_vaccine_bootstrap_includes_verified_national_feed_urls(db):
+    seed_vaccine_campaigns(db)
+    rows=db.query(DiscoveryCampaignV17).filter(DiscoveryCampaignV17.provider=="official_feed").all()
+    urls={x.target_url for x in rows}
+    assert "https://www.bundestag.de/static/appdata/includes/rss/gesundheit.rss" in urls
+    assert "https://www.senat.fr/themes/rss/therss20.rss" in urls
+    assert all(x.query for x in rows)
