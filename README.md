@@ -6,49 +6,18 @@ EVIDENCE-X collects public records, preserves original bytes and provenance, det
 
 ## Run the full stack with Docker Compose
 
-Requirements: Docker Engine/Desktop with the Compose plugin, and Python 3.11+ only for generating the Fernet key.
+**Use the platform-specific clean-install guide:** [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
+
+The guide covers Windows PowerShell, Linux and macOS; safe secret generation; every environment variable; first launch; API authentication; Discovery Worker verification; backups; and troubleshooting. It is the canonical installation procedure.
+
+Quick start:
 
 ```bash
 git clone https://github.com/Vados992/EVIDENCE-X-.git
 cd EVIDENCE-X-
-cp .env.example .env
 ```
 
-Generate three independent secrets and one Fernet encryption key:
-
-```bash
-python -c "import secrets; print('EVIDENCE_X_API_KEY=' + secrets.token_urlsafe(48))"
-python -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_urlsafe(36))"
-python -c "from cryptography.fernet import Fernet; print('EVIDENCE_X_EVIDENCE_KEY=' + Fernet.generate_key().decode())"
-```
-
-Paste the generated values into `.env`; do not commit this file or share the encryption key. Then start the services:
-
-```bash
-docker compose up --build -d
-docker compose ps
-docker compose logs -f api discovery-worker
-```
-
-The stack runs PostgreSQL 16, applies Alembic migrations, starts the authenticated API on `127.0.0.1:8018`, and starts both the existing source-sync worker and the v0.17 discovery worker. The API port is bound to localhost, not exposed publicly by default.
-
-Check readiness (replace the placeholder with the API key from `.env`):
-
-```bash
-curl -H "X-Evidence-Key: YOUR_EVIDENCE_X_API_KEY" http://127.0.0.1:8018/health/ready
-```
-
-Create the ten starter discovery campaigns (six TED/SEDIA searches and four official German/French parliamentary feeds):
-
-```bash
-curl -X POST \
-  -H "X-Evidence-Key: YOUR_EVIDENCE_X_API_KEY" \
-  http://127.0.0.1:8018/v17/discovery/campaigns/bootstrap-vaccine-case
-```
-
-The discovery worker polls on its configured interval (`DISCOVERY_POLL_SECONDS=60`). Review campaigns and results at `GET /v17/discovery/campaigns` and `GET /v17/discovery/hits`. API access requires a valid key and role; the primary `EVIDENCE_X_API_KEY` is the administrator key.
-
-Stop the stack with `docker compose down`. Persistent PostgreSQL data remains in the named volume; `docker compose down -v` deletes that volume and its stored evidence.
+Then follow the guide before starting Docker Compose. Do not expose the API directly to the public internet.
 
 ## Current operational boundaries
 
