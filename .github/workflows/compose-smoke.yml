@@ -1,0 +1,59 @@
+name: Docker Compose clean-install smoke
+
+on:
+  push:
+    branches: [main, "docs/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-clean-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install secret-generator dependency-free smoke prerequisites
+        run: python -m py_compile tools/generate_secrets.py tools/smoke_compose.py
+
+      - name: Prepare isolated secrets and fast worker polling
+        run: |
+          cp .env.example .env
+          python tools/generate_secrets.py
+          python - <<'PY'
+          from pathlib import Path
+          path = Path(".env")
+          lines = path.read_text().splitlines()
+          lines = [("DISCOVERY_POLL_SECONDS=10" if line.startswith("DISCOVERY_POLL_SECONDS=") else line) for line in lines]
+          path.write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Validate Compose model
+        run: docker compose config --quiet
+
+      - name: Build and start a fresh stack
+        run: docker compose up --build -d
+
+      - name: Verify API, authentication, PostgreSQL, bootstrap and Discovery Worker execution
+        run: |
+          set -a
+          . ./.env
+          set +a
+          python tools/smoke_compose.py --timeout 600
+
+      - name: Capture service logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=300 api discovery-worker worker migrate postgres
+
+      - name: Tear down isolated test stack
+        if: always()
+        run: docker compose down -v --remove-orphans
