@@ -39,3 +39,33 @@ async def test_direct_document_campaign_preserves_original(monkeypatch,db):
     hit=db.scalar(select(DiscoveryHitV17).where(DiscoveryHitV17.campaign_id==campaign.id))
     assert hit is not None and hit.source_id==captured.id and hit.state=="official_document_captured"
     assert db.query(DiscoveryRunV17).count()==1
+
+
+@pytest.mark.asyncio
+async def test_ted_search_results_are_leads_not_primary_documents(monkeypatch, db):
+    campaign = create_campaign(db, name="TED search", provider="ted", query="COVID-19 vaccine")
+    source = capture(db, "ted", "query-snapshot", "https://api.ted.europa.eu/v3/notices/search",
+                     b'{"notices":[]}', "application/json")
+    async def fake_ted(db, query, limit):
+        return {"source_id": source.id, "notices": [
+            {"publication-number": "2021/S 001-000001", "notice-title": "Vaccine procurement notice"}]}
+    monkeypatch.setattr("app.discovery_v17.ted_search", fake_ted)
+    result = await run_campaign(db, campaign.id)
+    assert result["status"] == "completed"
+    assert source.source_status == "reference_only"
+    hit = db.scalar(select(DiscoveryHitV17).where(DiscoveryHitV17.campaign_id == campaign.id))
+    assert hit.state == "search_result_lead_not_original_notice"
+    assert hit.canonical_url is None
+
+@pytest.mark.asyncio
+async def test_zero_search_results_are_not_reported_as_no_records(monkeypatch, db):
+    campaign = create_campaign(db, name="TED empty search", provider="ted", query="COVID-19 vaccine")
+    source = capture(db, "ted", "empty-query", "https://api.ted.europa.eu/v3/notices/search",
+                     b'{"notices":[]}', "application/json")
+    async def fake_ted(db, query, limit):
+        return {"source_id": source.id, "notices": []}
+    monkeypatch.setattr("app.discovery_v17.ted_search", fake_ted)
+    result = await run_campaign(db, campaign.id)
+    assert result["status"] == "completed"
+    assert result["discovered"] == 0
+    assert any(x["code"] == "ZERO_RESULTS_NOT_PROOF_OF_ABSENCE" for x in result["warnings"])
