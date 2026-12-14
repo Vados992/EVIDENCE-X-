@@ -1,0 +1,51 @@
+name: Secret and history scan
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks all fetched refs and reachable history
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout all branches and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan every fetched ref and its reachable history
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" \
+            -w /repo \
+            zricethezav/gitleaks:v8.24.3 \
+            detect --source=/repo --config=/repo/.gitleaks.toml --log-opts="--all" --redact \
+            --report-format=json --report-path=/repo/gitleaks-report.json \
+            --exit-code 1
+      - name: Preserve redacted findings for triage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-redacted-findings
+          path: gitleaks-report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Inventory personal contact patterns across every fetched ref
+        if: always()
+        run: python tools/privacy_scan.py --output privacy-scan.json
+      - name: Preserve redacted privacy inventory for human review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: privacy-scan-inventory
+          path: privacy-scan.json
+          if-no-files-found: warn
+          retention-days: 14

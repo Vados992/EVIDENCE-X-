@@ -126,3 +126,18 @@ See [PROVENANCE_V0.6.md](PROVENANCE_V0.6.md). Adds source-located CORDIS partici
 ## v0.13 — multilingual evidence intelligence
 
 See [EVIDENCE_INTELLIGENCE_V013.md](EVIDENCE_INTELLIGENCE_V013.md). Source-anchored EN/ES/PT/DE/FR/RU/UK proposals, human review, semantic-disagreement leads, an optional *disabled-by-default loopback model*, synthetic regression metrics and real-original parsing smoke. Do not treat candidate statements as established facts. Independent real-world accuracy evaluation is not yet completed.
+
+
+---
+
+## Open-source governance and public audit status
+
+- [License](LICENSE) — Apache License 2.0 (proposed in the audit-preparation branch; applies after merge).
+- [Security policy](SECURITY.md) — coordinated vulnerability disclosure.
+- [Contributing guide](CONTRIBUTING.md) — contribution and evidence-handling rules.
+- [Code of Conduct](CODE_OF_CONDUCT.md).
+- [Public Audit Readiness register](PUBLIC_AUDIT_STATUS.md) — current gates and unresolved findings.
+- [Capability maturity matrix](docs/CAPABILITY_MATURITY.md) — verified, partial, experimental and unvalidated functions.
+- [Release and validation policy](docs/RELEASE_AND_VALIDATION_POLICY.md).
+
+**Current release posture:** v0.17 is the documented implementation baseline, not a signed or certified release. Public Audit Readiness remains **NOT READY** until full-history secret scanning, all-branch privacy review, licensing review, and candidate-commit CI are complete.

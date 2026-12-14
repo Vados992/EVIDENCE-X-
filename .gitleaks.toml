@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exact non-secret placeholders used in documentation and synthetic fixtures."
+regexes = [
+  '''YOUR_EVIDENCE_X_API_KEY''',
+  '''SYNTHETIC-INVOICE-001'''
+]
