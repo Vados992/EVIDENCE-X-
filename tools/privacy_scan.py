@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])")
-PHONE = re.compile(r"(?<![A-Za-z0-9])(?:\+?\d[\d(). /-]{6,}\d)(?![A-Za-z0-9])")
+PHONE = re.compile(r"(?<![A-Za-z0-9])(?:\+\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-])\d{3,4}[ .-]\d{3,4}(?![A-Za-z0-9])")
 MAX_MATCHES = 2000
 
 
