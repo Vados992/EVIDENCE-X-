@@ -82,3 +82,19 @@ services:
       - no-new-privileges:true
 volumes:
   postgres_data:
+
+  discovery-worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.discovery_worker_v17", "--loop"]
+    environment:
+      <<: *common_env
+      DISCOVERY_POLL_SECONDS: ${DISCOVERY_POLL_SECONDS:-60}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
