@@ -73,9 +73,17 @@ def create_campaign(db: Session, *, name: str, provider: str, query: str | None 
             raise ValueError("Search providers require a 4–250 character query")
         if target_url:
             raise ValueError("Search campaigns cannot include target_url")
+    elif provider == "official_feed":
+        if not target_url:
+            raise ValueError("Official feed campaigns require target_url")
+        if query and not 3 <= len(query.strip()) <= 250:
+            raise ValueError("Feed keyword filter must contain 3–250 characters")
+        validate_url(target_url)
+        if urlsplit(target_url).hostname not in ALLOWED_DOCUMENT_HOSTS:
+            raise ValueError("Target host is outside the vetted official-source allowlist")
     else:
         if query or not target_url:
-            raise ValueError("Feed/document campaigns require target_url and no query")
+            raise ValueError("Direct-document campaigns require target_url and no query")
         validate_url(target_url)
         if urlsplit(target_url).hostname not in ALLOWED_DOCUMENT_HOSTS:
             raise ValueError("Target host is outside the vetted official-source allowlist")
@@ -90,24 +98,38 @@ def create_campaign(db: Session, *, name: str, provider: str, query: str | None 
 
 def seed_vaccine_campaigns(db: Session) -> dict:
     seeds = [
-        ("TED EU COVID-19 vaccine procurement", "ted", "COVID-19 vaccine", "EU"),
-        ("TED vaccine purchase agreements", "ted", "vaccine purchase agreement", "EU"),
-        ("TED pandemic vaccine supply", "ted", "pandemic vaccine supply", "EU"),
-        ("TED vaccine delivery contracts", "ted", "COVID vaccine delivery", "EU"),
-        ("EU Funding vaccine procurement", "funding_tenders", "COVID-19 vaccine procurement", "EU"),
-        ("EU Funding vaccine development", "funding_tenders", "COVID-19 vaccine development", "EU")]
+        ("TED EU COVID-19 vaccine procurement", "ted", "COVID-19 vaccine", None, "EU"),
+        ("TED vaccine purchase agreements", "ted", "vaccine purchase agreement", None, "EU"),
+        ("TED pandemic vaccine supply", "ted", "pandemic vaccine supply", None, "EU"),
+        ("TED vaccine delivery contracts", "ted", "COVID vaccine delivery", None, "EU"),
+        ("EU Funding vaccine procurement", "funding_tenders", "COVID-19 vaccine procurement", None, "EU"),
+        ("EU Funding vaccine development", "funding_tenders", "COVID-19 vaccine development", None, "EU"),
+        ("German Bundestag health feed", "official_feed", "COVID|Corona|Impfstoff|Impfung|Pandemie",
+         "https://www.bundestag.de/static/appdata/includes/rss/gesundheit.rss", "DE"),
+        ("French Senate health feed", "official_feed", "COVID|vaccin|vaccination|pandémie|coronavirus",
+         "https://www.senat.fr/themes/rss/therss20.rss", "FR"),
+        ("French Senate EU feed", "official_feed", "COVID|vaccin|vaccination|pandémie|coronavirus",
+         "https://www.senat.fr/themes/rss/therss8.rss", "FR"),
+        ("French Senate reports feed", "official_feed", "COVID|vaccin|vaccination|pandémie|coronavirus",
+         "https://www.senat.fr/rss/rapports.rss", "FR"),
+    ]
     created, existing = [], []
-    for name, provider, query, jurisdiction in seeds:
-        row = db.scalar(select(DiscoveryCampaignV17).where(
-            DiscoveryCampaignV17.provider == provider, DiscoveryCampaignV17.query == query,
-            DiscoveryCampaignV17.jurisdiction == jurisdiction))
-        if row: existing.append(row.id)
+    for name, provider, query, target_url, jurisdiction in seeds:
+        condition = (DiscoveryCampaignV17.provider == provider,
+                     DiscoveryCampaignV17.jurisdiction == jurisdiction)
+        if provider in {"ted", "funding_tenders"}:
+            condition += (DiscoveryCampaignV17.query == query,)
+        else:
+            condition += (DiscoveryCampaignV17.target_url == target_url,)
+        row = db.scalar(select(DiscoveryCampaignV17).where(*condition))
+        if row:
+            existing.append(row.id)
         else:
             row = create_campaign(db, name=name, provider=provider, query=query,
-                                  jurisdiction=jurisdiction, interval_hours=24)
+                target_url=target_url, jurisdiction=jurisdiction, interval_hours=24)
             created.append(row.id)
     return {"created": created, "existing": existing,
-            "note": "Search results are discovery leads. Add official national feeds and exact document URLs separately."}
+            "note": "Search/feed hits are discovery leads. Feeds cover current publications, not complete historical archives."}
 
 def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].lower()
@@ -127,13 +149,14 @@ def parse_feed(raw: bytes, feed_url: str) -> list[dict[str, str | None]]:
                 href, rel = child.attrib.get("href"), child.attrib.get("rel", "alternate")
                 if href and rel in ("alternate", ""): link = href
                 elif child.text and child.text.strip(): link = child.text.strip()
-            elif child.text and child.text.strip() and key in {"title","pubdate","published","updated","id","guid"}:
+            elif child.text and child.text.strip() and key in {"title","pubdate","published","updated","id","guid","description","summary"}:
                 fields[key] = child.text.strip()
         if not link: continue
         absolute = urljoin(feed_url, link)
         try: validate_url(absolute)
         except ValueError: continue
         entries.append({"url": absolute, "title": fields.get("title", absolute)[:500],
+            "summary": fields.get("description") or fields.get("summary") or "",
             "published_at": fields.get("pubdate") or fields.get("published") or fields.get("updated"),
             "external_ref": fields.get("id") or fields.get("guid") or absolute})
         if len(entries) >= MAX_FEED_ITEMS: break
@@ -168,8 +191,13 @@ async def _run_feed(db: Session, campaign: DiscoveryCampaignV17, run: DiscoveryR
     raw, effective, media = await fetch_official(campaign.target_url, limit=MAX_FEED_BYTES)
     feed_source = capture(db, "official_feed", f"{campaign.id}:{hashlib.sha256(raw).hexdigest()}",
         effective, raw, media or "application/xml", status="reference_only")
-    items = parse_feed(raw, effective)
-    captured, skipped, errors = 0, 0, []
+    all_items = parse_feed(raw, effective)
+    terms = [term.strip().casefold() for term in (campaign.query or "").split("|") if term.strip()]
+    items = [item for item in all_items if not terms or any(
+        term in (str(item.get("title") or "") + " " + str(item.get("summary") or "")).casefold()
+        for term in terms)]
+    filtered_out = len(all_items) - len(items)
+    captured, skipped, errors = 0, filtered_out, []
     for item in items:
         try:
             result = await official_document(db, item["url"],
@@ -185,7 +213,7 @@ async def _run_feed(db: Session, campaign: DiscoveryCampaignV17, run: DiscoveryR
             errors.append({"item": hashlib.sha256(item["url"].encode()).hexdigest()[:16],
                            "error_type": type(exc).__name__})
     return {"discovered": len(items), "captured": captured, "skipped": skipped,
-            "feed_source_id": feed_source.id, "errors": errors}
+            "filtered_out": filtered_out, "feed_source_id": feed_source.id, "errors": errors}
 
 async def run_campaign(db: Session, campaign_id: str) -> dict:
     campaign = db.scalar(select(DiscoveryCampaignV17).where(
