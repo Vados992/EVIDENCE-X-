@@ -33,7 +33,7 @@ The first Gitleaks Action run was reviewed at log level. Although all branches w
 
 ## Privacy finding
 
-The default-branch commit metadata contains the author's email address `zubilomolotok15@gmail.com` across the observed history. This may be an intentional public commit identity, but it is personal contact information. The repository owner should decide whether to:
+The default-branch commit metadata contains the author's email address `z***@g***.com` across the observed history. This may be an intentional public commit identity, but it is personal contact information. The repository owner should decide whether to:
 1. retain it as an intentional public identity;
 2. use GitHub's noreply address for future commits; and
 3. rewrite public Git history only if the exposure is unintended and after evaluating forks, clones, tags, signatures, and existing references.
