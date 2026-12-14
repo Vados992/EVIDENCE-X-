@@ -1,8 +1,63 @@
-# EVIDENCE-X v0.17 — scheduled official-source discovery
+# EVIDENCE-X v0.17 — autonomous official-source discovery and evidence research
 
-**New in this branch:** persistent discovery campaigns, a scheduled Docker worker, TED and EU Funding & Tenders search adapters, allowlisted official RSS/Atom ingestion, direct official-document capture, deduplicated leads, run receipts, and an additive PostgreSQL migration. API prefix: `/v17/discovery`. Setup and limits: [AUTONOMOUS_COLLECTION_V017.md](AUTONOMOUS_COLLECTION_V017.md).
+**Current release is merged into `main`.** The consolidated implementation includes the v0.15 human-gated research cycle, v0.16 bounded full-document review, v0.17 scheduled official-source discovery, restored versioned API routes, PostgreSQL readiness checks, and Docker Compose services.
 
-This is a draft engineering increment on top of the open v0.15/v0.16 integration branch. Search snapshots are classified as discovery leads, not underlying contracts or proof of payment. Additional national feeds require verified current URLs; the seeded German/French feeds are documented in the v0.17 setup guide. No complete source coverage, OCR completeness, independent model accuracy, legal admissibility, or autonomous factual verdict is claimed. Review PR #21 and its CI before merging.
+EVIDENCE-X collects public records, preserves original bytes and provenance, detects candidate relationships and contradictions, and prepares review queues. It is not an autonomous adjudicator: search results are leads; hashes do not prove truth or authenticity; payment, causation, wrongdoing and legal liability require independently reviewed primary evidence.
+
+## Run the full stack with Docker Compose
+
+Requirements: Docker Engine/Desktop with the Compose plugin, and Python 3.11+ only for generating the Fernet key.
+
+```bash
+git clone https://github.com/Vados992/EVIDENCE-X-.git
+cd EVIDENCE-X-
+cp .env.example .env
+```
+
+Generate three independent secrets and one Fernet encryption key:
+
+```bash
+python -c "import secrets; print('EVIDENCE_X_API_KEY=' + secrets.token_urlsafe(48))"
+python -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_urlsafe(36))"
+python -c "from cryptography.fernet import Fernet; print('EVIDENCE_X_EVIDENCE_KEY=' + Fernet.generate_key().decode())"
+```
+
+Paste the generated values into `.env`; do not commit this file or share the encryption key. Then start the services:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs -f api discovery-worker
+```
+
+The stack runs PostgreSQL 16, applies Alembic migrations, starts the authenticated API on `127.0.0.1:8018`, and starts both the existing source-sync worker and the v0.17 discovery worker. The API port is bound to localhost, not exposed publicly by default.
+
+Check readiness (replace the placeholder with the API key from `.env`):
+
+```bash
+curl -H "X-Evidence-Key: YOUR_EVIDENCE_X_API_KEY" http://127.0.0.1:8018/health/ready
+```
+
+Create the ten starter discovery campaigns (six TED/SEDIA searches and four official German/French parliamentary feeds):
+
+```bash
+curl -X POST \
+  -H "X-Evidence-Key: YOUR_EVIDENCE_X_API_KEY" \
+  http://127.0.0.1:8018/v17/discovery/campaigns/bootstrap-vaccine-case
+```
+
+The discovery worker polls on its configured interval (`DISCOVERY_POLL_SECONDS=60`). Review campaigns and results at `GET /v17/discovery/campaigns` and `GET /v17/discovery/hits`. API access requires a valid key and role; the primary `EVIDENCE_X_API_KEY` is the administrator key.
+
+Stop the stack with `docker compose down`. Persistent PostgreSQL data remains in the named volume; `docker compose down -v` deletes that volume and its stored evidence.
+
+## Current operational boundaries
+
+- CI validation is not a deployment on a public server. This repository does not contain your production secrets, a hosted database, a domain, or a configured cloud deployment target.
+- Portugal's national feed is not preconfigured yet; verify the official endpoint before adding it. German/French feeds monitor current publications and do not replace historical archive searches.
+- TED and Funding & Tenders search snapshots are discovery leads, not underlying contracts, invoices or proof of payment.
+- OCR for image-only PDFs and exhaustive portal coverage are not claimed. A failed or empty search is not proof that no records exist.
+- Keep the service on localhost or behind a properly configured TLS reverse proxy, firewall and access-control layer. Do not expose the development Compose port directly to the internet.
+- Back up PostgreSQL and the Fernet key separately. Losing the key makes encrypted evidence unreadable.
 
 ---
 
@@ -18,7 +73,7 @@ New source-grounded hypotheses, dated and scope-matched potential contradiction 
 
 # EVIDENCE-X v0.4 — operational validation extension
 
-**v0.4 adds actual PostgreSQL-backed CI integration tests, official upstream compatibility probes, and a live primary-document case runner.** Verified run results: [25 October 2026 CI operational receipt](validation/RESULTS_2026-10-25.md) (real PostgreSQL PASS; live sources and document coverage PARTIAL). See [operator protocol](validation/OPERATIONS_V0.4.md). The local isolated builder cannot reach official APIs or start PostgreSQL; public documents and payment chains have **not** been fully operationally validated.
+**v0.4 adds actual PostgreSQL-backed CI integration tests, official upstream compatibility probes, and a live primary-document case runner.** Verified run results: [25 October 2026 CI operational receipt](validation/RESULTS_2026-10-25.md) (real PostgreSQL PASS; live sources and document coverage PARTIAL). See [operator protocol](validation/OPERATIONS_V0.4.md). CI now exercises PostgreSQL persistence, encrypted evidence round-trips, schema readiness, and bounded live-source smoke tests. These checks do not establish exhaustive coverage or a production deployment.
 
 # EVIDENCE-X v0.2.1 — Evidence-first investigative research MVP
 
@@ -40,7 +95,7 @@ uvicorn app.api:app --host 127.0.0.1 --port 8018
 
 Open `http://127.0.0.1:8018` (web research UI) or `/docs` (API). Except health/docs/UI, routes require `X-Evidence-Key`. Avoid exposing the local service directly to the internet; it has **no multi-user RBAC, SSO, audit signing or GDPR production control plane**. Docker Compose is optional: copy `.env.example` to `.env`, set secure keys, run `docker compose up --build`.
 
-`DATABASE_URL` defaults to SQLite. The ORM models are compatible with SQLAlchemy, but **production PostgreSQL migrations/integration tests are not complete**.
+For the development-only Python/SQLite path, `DATABASE_URL` defaults to SQLite. The full Docker Compose path above uses PostgreSQL 16 and applies Alembic migrations; CI includes PostgreSQL persistence, encryption, and readiness integration tests.
 
 ## Implemented sources
 
