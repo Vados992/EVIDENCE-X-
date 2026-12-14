@@ -14,14 +14,17 @@ permissions:
 
 jobs:
   gitleaks:
-    name: Gitleaks full reachable history
+    name: Gitleaks all fetched refs and reachable history
     runs-on: ubuntu-latest
     steps:
       - name: Checkout all branches and tags
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Scan repository history
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan every fetched ref and its reachable history
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo" \
+            -w /repo \
+            zricethezav/gitleaks:v8.24.3 \
+            detect --source=/repo --log-opts="--all" --redact --exit-code 1
